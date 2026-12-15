@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174638">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Restoranuz — рестораны Ташкента</title>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="catalog.js"></script>
+<script defer src="service.js"></script>
+<script defer src="jsQR.js"></script>
+<script defer src="leaflet.js"></script>
+<script defer src="mobile.js"></script>
+<script defer src="app.js"></script>
+<script defer src="install.js"></script>
+</head>
+<body>
+<header><div class="shell top">
+<a class="brand" href="#home">Restoranuz<span>.</span></a>
+<nav aria-label="Основное меню"><a href="#home">Главная</a><a href="#catalog">Рестораны</a><a href="#maps">Карты</a><a href="#feed">Лента</a><a href="#profile">Профиль</a></nav>
+<form class="search top-search" id="top-search" role="search">
+<input name="q" type="search" aria-label="Поиск ресторанов, кухонь или блюд" placeholder="Найти">
+<button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4 4"/></svg></button>
+</form></div></header>
+<main class="shell" id="app"></main>
+<nav class="mobile-nav" aria-label="Навигация приложения">
+<a href="#home"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-6h6v6"/></svg></span><span>Главная</span></a>
+<a href="#maps"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22S5 14 5 9a7 7 0 1 1 14 0c0 5-7 13-7 13z M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></span><span>Карты</span></a>
+<a href="#scan"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 7h4v4H7zm0 6h4v4H7zm6-6h4v4h-4zm0 6h2v2h2v2h-4"/></svg></span><span>QR-сканер</span></a>
+<a href="#feed"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg></span><span>Лента</span></a>
+<a href="#profile"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21v-2a8 5 0 0 1 16 0v2"/></svg></span><span>Профиль</span></a>
+</nav>
+<footer class="shell"><a class="brand" href="#home">Restoranuz<span>.</span></a><span>Ташкент · Демонстрационная версия</span></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
