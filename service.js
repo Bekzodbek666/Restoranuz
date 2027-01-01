@@ -120,7 +120,7 @@ window.createRestoranusService = function (storage, now = Date.now) {
       try { save(); }
       catch (error) { data.profile = previous; throw error; }
     },
-    importProfile({name,birthDate,posts}) {
+    importProfile({name,username,birthDate,posts}) {
       const birthTime = new Date(birthDate + 'T00:00:00Z');
       if (typeof name !== 'string' || !name.trim() || name.trim().length > 70 ||
         !/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || !Number.isFinite(birthTime.getTime()) ||
@@ -128,6 +128,10 @@ window.createRestoranusService = function (storage, now = Date.now) {
         throw Error('Проверьте имя и дату рождения в файле.');
       }
       const profile = {...data.profile,name:name.trim(),birthDate};
+      if (username !== undefined) {
+        if (typeof username !== 'string' || !/^[a-z0-9_.]{2,24}$/.test(username)) throw Error('Проверьте никнейм в файле.');
+        profile.username = username;
+      }
       let sequence = data.sequence;
       const additions = [];
       for (const {rid,body,photo} of posts) {

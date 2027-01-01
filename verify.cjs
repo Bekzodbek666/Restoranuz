@@ -152,12 +152,14 @@ const imported = {name:'Гость',birthDate:'1995-03-20',posts:[
   {rid:'terrace-100',body:'Квиз',photo:testPhoto},{rid:'wendys-ecobazar',body:'Встреча',photo:testPhoto}
 ]};
 importService.profile({phone:contact.phone});
+importService.importProfile({...imported,username:'demo_guest'});
 importService.importProfile(imported);
-importService.importProfile(imported);
+assert.throws(() => importService.importProfile({...imported,username:'bad username'}));
 assert.throws(() => importService.importProfile({...imported,birthDate:'1995-02-30'}));
 assert.throws(() => importService.importProfile({...imported,name:'Другое имя',posts:[...imported.posts,{rid:'unknown'}]}));
 const importedState = context.window.createRestoranusService(importStorage,clock).snapshot();
 assert.equal(importedState.profile.name,'Гость');
+assert.equal(importedState.profile.username,'demo_guest');
 assert.equal(importedState.profile.birthDate,imported.birthDate);
 assert.equal(importedState.profile.phone,contact.phone);
 assert.deepEqual([...importedState.posts.map(item => item.rid)],['terrace-100','wendys-ecobazar']);

@@ -409,7 +409,7 @@ async function readProfileImport(file) {
     const photo = await preparePostPhoto(new Blob([bytes],{type:'image/jpeg'}));
     posts.push({rid,body,photo});
   }
-  return {name:entry.name,birthDate:entry.birthDate,posts};
+  return {name:entry.name,username:entry.username,birthDate:entry.birthDate,posts};
 }
 function profile(state,tab) {
   if (tab === 'import') return profileImportForm();
