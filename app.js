@@ -15,7 +15,7 @@ const filters = {q:'',cuisine:'',area:'',budget:'',sort:''};
 const menuTabs = {};
 const status = text => '<span class="tag">' + text + '</span>';
 const options = (values, current) => values.map(([value,label]) => '<option value="' + esc(value) + '"' + (value === current ? ' selected' : '') + '>' + esc(label) + '</option>').join('');
-const contact = profile => '<label>Имя<input name="name" required maxlength="70" autocomplete="name" value="' + esc(profile.name) + '"></label><label>Телефон<input name="phone" type="tel" required pattern="[+0-9 \\(\\)\\-]{9,22}" maxlength="22" autocomplete="tel" placeholder="+998 90 123 45 67" value="' + esc(profile.phone) + '"></label>';
+const contact = (profile, phoneRequired = true) => '<label>Имя<input name="name" required maxlength="70" autocomplete="name" value="' + esc(profile.name) + '"></label><label>Телефон<input name="phone" type="tel"' + (phoneRequired ? ' required' : '') + ' pattern="[+0-9 \\(\\)\\-]{9,22}" maxlength="22" autocomplete="tel" placeholder="+998 90 123 45 67" value="' + esc(profile.phone) + '"></label>';
 let toastTimer;
 function tell(message) {
   toast.textContent = message;
@@ -370,7 +370,8 @@ function profile(state,tab) {
     link('Корзина · ' + cartCount(state),'cart') + link('Заказы и брони','activity') +
     link('Уведомления' + (unread ? ' · ' + unread : ''),'activity') + link('Подписки на заведения','subscriptions') + link('Избранное','profile/favorites') +
     '<details><summary>Бонусы <strong>' + cash(state.bonuses) + '</strong></summary><p>Обычное начисление — 5%. Для постоянных гостей — 10% в заведении, где получен статус. Бонусами можно покрыть до 20% заказа.</p>' + link('Мои личные бонусы','offers/bonus','pill secondary') + '</details>' +
-    '<details id="edit-account"><summary>Редактировать профиль</summary><form class="stack" data-form="profile">' + contact(person) +
+    '<details id="edit-account"><summary>Редактировать профиль</summary><form class="stack" data-form="profile">' + contact(person, false) +
+    '<label>Дата рождения<input type="date" name="birthDate" autocomplete="bday" value="' + esc(person.birthDate) + '"></label>' +
     '<label>Аватар<input type="file" name="avatar" accept="image/*"></label><label>Никнейм<input name="username" maxlength="24" placeholder="username" value="' + esc(person.username) + '"></label>' +
     '<label>О себе<textarea name="bio" rows="3" maxlength="160">' + esc(person.bio) + '</textarea></label><div class="error" role="alert"></div><button>Сохранить профиль</button></form></details></div></dialog>';
 }
@@ -517,11 +518,14 @@ app.addEventListener('submit', async event => {
         } finally { submit.disabled = false; }
       }
       case 'profile': {
-        if (!fields.name.trim() || fields.phone.replace(/\D/g,'').length < 9) throw Error('Укажите имя и телефон.');
+        const name = fields.name.trim();
+        const phone = fields.phone.trim();
+        if (!name) throw Error('Укажите имя.');
+        if (phone && phone.replace(/\D/g,'').length < 9) throw Error('Проверьте номер телефона.');
         const username = fields.username.trim().replace(/^@/,'').toLowerCase();
         if (username && !/^[a-z0-9_.]{2,24}$/.test(username)) throw Error('Для ника используйте 2–24 латинские буквы, цифры, точки или подчёркивания.');
         const avatar = fields.avatar?.size ? await preparePostPhoto(fields.avatar) : service.snapshot().profile.avatar;
-        service.profile({name:fields.name.trim(),phone:fields.phone.trim(),username,bio:fields.bio.trim(),avatar});
+        service.profile({name,phone,birthDate:fields.birthDate,username,bio:fields.bio.trim(),avatar});
         tell('Профиль сохранён');
         if (path()[0] !== 'profile') return;
         break;

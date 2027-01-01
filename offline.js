@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'restoranus-client-mobile-v14';
+const cacheName = 'restoranus-client-mobile-v15';
 const files = ['./index.html','./style.css','./catalog.js','./service.js','./app.js','./install.js',
   './manifest.webmanifest','./icon-192.png','./icon-512.png','./hero.jpg','./plov.jpg','./pizza.jpg','./sushi.jpg','./hummus.jpg','./room.jpg','./mobile.js','./jsQR.js','./leaflet.js','./leaflet.css',
   './guest-safran.jpg','./guest-forno.jpg','./feed-evos.jpg','./feed-oqtepa.jpg','./safran-table.jpg','./guest-nori.jpg','./forno-oven.jpg','./sumac-mezze.jpg','./guest-oqtepa.jpg','./feedup-counter.jpg'];
