@@ -23,14 +23,24 @@ function tell(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toast.textContent = ''; }, 3300);
 }
-function card(r, state) {
-  if (!r.menu) return '<article class="card"><div class="card-body"><small>' + esc(r.cuisine + ' · ' + r.area) + '</small><h3>' +
-    link(esc(r.name),'restaurant/' + r.id) + '</h3><p>' + esc(r.desc) + '</p><small>' + esc(r.address) + '</small></div></article>';
+function venueImage(r,state) {
+  if (r.art) return r.art + '.jpg';
+  const photo = allFeedPosts(state).find(post => post.rid === r.id && post.photo);
+  return photo ? postImage(photo) : '';
+}
+function placeCover(r,image) {
+  return image ? '<img src="' + image + '" alt="" loading="lazy">' : '<b class="monogram">' + esc(r.name[0]) + '</b>';
+}
+function card(r,state) {
   const favorite = state.favorites.includes(r.id);
-  return '<article class="card">' + link('<img src="' + r.art + '.jpg" alt="" loading="lazy">','restaurant/' + r.id) +
-    action(favorite ? '♥' : '♡','favorite',r.id,'heart','aria-label="Избранное · ' + r.name + '" aria-pressed="' + favorite + '"') +
-    '<div class="card-body"><div class="card-meta"><small>' + r.cuisine + ' · ' + r.area + '</small><span class="rating">★ ' + r.rating + '</span></div><h3>' + link(r.name,'restaurant/' + r.id) +
-    '</h3><p>' + r.desc + '</p><small>Средний чек · ' + cash(r.price) + '</small></div></article>';
+  const route = 'restaurant/' + r.id;
+  const image = venueImage(r,state);
+  const rating = r.rating ? '<span class="rating">★ ' + r.rating + '</span>' : '';
+  return '<article class="card place"><a class="place-cover" href="#' + route + '" aria-label="' + esc(r.name) + '">' + placeCover(r,image) +
+    (!r.art && image ? '<small>Фото из ленты</small>' : '') + '</a>' +
+    action(postIcon('M12 20.5s-8-4.8-8-10.1A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8 2.4c0 5.3-8 10.1-8 10.1z',favorite),'favorite',r.id,'heart','aria-label="Избранное · ' + esc(r.name) + '" aria-pressed="' + favorite + '"') +
+    '<div class="card-body"><div class="card-meta"><h3>' + link(esc(r.name),route) + '</h3>' + rating + '</div>' +
+    '<p>' + esc(r.cuisine + ' · ' + r.area) + '</p><small>' + (r.price ? 'Средний чек ' + cash(r.price) : esc(r.address)) + '</small></div></article>';
 }
 const cards = (items, state) => '<div class="grid">' + items.map(r => card(r,state)).join('') + '</div>';
 const channels = [
@@ -57,39 +67,9 @@ function channelPost(channel,state) {
     '<div class="actions">' + followButton(channel.id,state) +
     (service.restaurant(channel.id) ? link('Меню','restaurant/' + channel.id,'pill secondary') : '') + '</div></article>';
 }
-const offerCategories = {
-  pair:{label:'1+1',hint:'Два по цене одного'},
-  discount:{label:'До −50%',hint:'Скидки на блюда'},
-  bonus:{label:'Бонусы',hint:'Возврат за заказ'},
-  combo:{label:'Комбо',hint:'Готовые наборы'},
-  gift:{label:'Подарки',hint:'Приятное дополнение'}
-};
-const offers = [
-  {id:'pizza-pair',type:'pair',rid:'forno',badge:'1+1',title:'Две «Маргариты»',detail:'Две одинаковые пиццы по цене одной.',terms:'По будням с 12:00 до 16:00, один набор на заказ.',price:79000,old:158000},
-  {id:'safran-lunch',type:'discount',rid:'safran',badge:'−50%',title:'Ачичук к обеду',detail:'Половина стоимости салата при заказе ташкентского плова.',terms:'В обед с 12:00 до 15:00, одна порция на заказ.',price:14500,old:29000},
-  {id:'evos-pair',type:'pair',rid:'evos',badge:'1+1',title:'Лаваш для двоих',detail:'Второй классический лаваш в подарок.',terms:'С понедельника по четверг, один набор на заказ.'},
-  {id:'oqtepa-pair',type:'pair',rid:'oqtepa',badge:'1+1',title:'Два куриных лаваша',detail:'Два куриных лаваша по цене одного.',terms:'По будням с 14:00 до 17:00.'},
-  {id:'feedup-pair',type:'pair',rid:'feedup',badge:'1+1',title:'Два бургера',detail:'Второй классический бургер в подарок.',terms:'По выходным, один набор на заказ.'},
-  {id:'nori-pair',type:'pair',rid:'nori',badge:'1+1',title:'Две порции эдамаме',detail:'Одна порция эдамаме в подарок ко второй.',terms:'По будням с 15:00 до 18:00.',price:34000,old:68000},
-  {id:'sumac-pair',type:'pair',rid:'sumac',badge:'1+1',title:'Две порции пахлавы',detail:'Вторая порция ореховой пахлавы в подарок.',terms:'При заказе навынос.',price:36000,old:72000},
-  {id:'nori-roll',type:'discount',rid:'nori',badge:'−20%',title:'Ролл с лососем',detail:'Скидка на одну порцию ролла с лососем.',terms:'С 15:00 до 18:00, при заказе навынос.',price:78400,old:98000},
-  {id:'forno-dessert',type:'discount',rid:'forno',badge:'−25%',title:'Тирамису к кофе',detail:'Скидка на десерт при заказе кофе.',terms:'По будням до 17:00.',price:34500,old:46000},
-  {id:'sumac-hummus',type:'discount',rid:'sumac',badge:'−30%',title:'Хумус с питой',detail:'Скидка на одну порцию хумуса с питой.',terms:'На самовывоз с 12:00 до 16:00.',price:29400,old:42000},
-  {id:'evos-lunch',type:'discount',rid:'evos',badge:'−15%',title:'Обеденное комбо',detail:'Скидка на лаваш, картофель и напиток в наборе.',terms:'По будням с 12:00 до 15:00.'},
-  {id:'feedup-snack',type:'discount',rid:'feedup',badge:'−40%',title:'Картофель к бургеру',detail:'Скидка на одну порцию картофеля при заказе бургера.',terms:'Одна скидка на заказ.'},
-  {id:'regular-bonus',type:'bonus',badge:'+5%',title:'Бонусы за завершённый заказ',detail:'5% от оплаченной суммы зачисляются на бонусный баланс.',terms:'1 бонус = 1 сум. Накопленными бонусами можно покрыть до 20% следующего заказа.'},
-  {id:'sumac-combo',type:'combo',rid:'sumac',badge:'Комбо',title:'Хумус и кебаб на двоих',detail:'Хумус с питой и две порции кебаба на углях.',terms:'Доступно на самовывоз.',price:189000,old:216000},
-  {id:'oqtepa-combo',type:'combo',rid:'oqtepa',badge:'Комбо',title:'Обед с лавашом',detail:'Лаваш, картофель и холодный напиток в одном наборе.',terms:'Цена действует на готовый набор.',price:49000},
-  {id:'feedup-combo',type:'combo',rid:'feedup',badge:'Комбо',title:'Два бургера на компанию',detail:'Два бургера, две порции картофеля и напитки.',terms:'Цена действует на готовый набор.',price:89000},
-  {id:'forno-gift',type:'gift',rid:'forno',badge:'Подарок',title:'Тирамису к ужину',detail:'Десерт в подарок при заказе двух пицц.',terms:'Один десерт на заказ, по пятницам с 18:00.'},
-  {id:'safran-gift',type:'gift',rid:'safran',badge:'Подарок',title:'Чай к столу',detail:'Чайник зелёного чая к двум порциям плова.',terms:'Один чайник на стол, при заказе в зале.'}
-];
-const personalDiscounts = [
-  {id:'regular-safran',type:'bonus',rid:'safran',badge:'−20%',title:'Ташкентский плов',detail:'Скидка на порцию плова для постоянного гостя.',terms:'До конца месяца, пока действует статус в Safran.',price:54400,old:68000},
-  {id:'regular-forno',type:'bonus',rid:'forno',badge:'−15%',title:'Пицца «Маргарита»',detail:'Скидка на одну пиццу для постоянного гостя.',terms:'До конца месяца, пока действует статус в Forno 21.',price:67150,old:79000},
-  {id:'regular-nori',type:'bonus',rid:'nori',badge:'−25%',title:'Ролл с лососем',detail:'Скидка на одну порцию ролла для постоянного гостя.',terms:'До конца месяца, пока действует статус в Nori Room.',price:73500,old:98000},
-  {id:'regular-sumac',type:'bonus',rid:'sumac',badge:'−20%',title:'Хумус с питой',detail:'Скидка на порцию хумуса для постоянного гостя.',terms:'До конца месяца, пока действует статус в Sumac.',price:33600,old:42000}
-];
+const offerCategories = window.RestoranuzOfferCategories;
+const offers = window.RestoranuzOffers;
+const personalDiscounts = window.RestoranuzPersonalDiscounts;
 function offerCard(offer, interactive = true) {
   const venue = service.venue(offer.rid);
   const art = venue?.art || 'room';
@@ -137,19 +117,28 @@ function offerDetail(id) {
 }
 function home(state) {
   const followed = channels.filter(channel => state.subscriptions.includes(channel.id));
-  return '<section aria-label="Истории заведений"><div class="stories">' +
-    channels.map(channel => link(avatar(channel) + '<span>' + channel.name + '</span>','story/' + channel.id,'story-link')).join('') +
-    '</div></section><section class="section home-offers"><div class="split"><h2>Акции и бонусы</h2>' +
-    link('Смотреть все','offers','pill secondary') + '</div>' + offerFilters('') +
-    '<small>Демо-предложения</small>' + offerShelves() + '</section><section class="section home-photos"><div class="split"><h2>Публикации</h2>' +
-    link('Вся лента','feed','pill secondary') + '</div><div class="large-posts">' +
-    allFeedPosts(state).slice(0,6).map(post => postCard(post,state)).join('') +
-    '</div></section><section class="section"><div class="split"><h2>Новости и скидки</h2>' +
-    link('Подписки','subscriptions','pill secondary') + '</div>' +
-    (followed.length ? '<div class="channel-feed">' + followed.map(channel => channelPost(channel,state)).join('') + '</div>' :
-      empty('Подпишитесь на заведения, чтобы видеть их новости и скидки.','subscriptions','Выбрать заведения')) +
-    '</section><section class="section"><div class="split"><h2>Рестораны Ташкента</h2>' + link('Все рестораны','catalog','pill secondary') +
-    '</div>' + cards(catalog.slice(0,3),state) + '</section>';
+  const picks = ['pizza-pair','safran-lunch','nori-roll','sumac-hummus'].map(id => offers.find(item => item.id === id));
+  return '<section class="hero"><div class="hero-content"><h1>Где поесть<br>в Ташкенте?</h1>' +
+    '<form class="discovery" role="search" data-form="search">' + postIcon('M20 20l-4.5-4.5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0') +
+    '<input type="search" name="q" aria-label="Поиск" placeholder="Ресторан, кухня или блюдо"><button>Найти</button></form>' +
+    '<div class="suggestions">' + ['Плов','Пицца','Роллы','Хумус'].map(term => action(term,'suggest',term)).join('') + '</div></div></section>' +
+    '<section class="section"><div class="split"><h2>Рестораны Ташкента</h2>' + link('Все рестораны →','catalog','more') +
+    '</div>' + cards(catalog,state) + '</section>' +
+    '<section class="section home-offers"><div class="split"><h2>Акции и бонусы</h2>' + link('Все акции →','offers','more') +
+    '</div><div class="offer-grid">' + picks.map(offer => offerCard(offer)).join('') + '</div>' +
+    link('Мои бонусы · ' + cash(state.bonuses),'offers/bonus','pill secondary spaced') + '</section>' +
+    '<section class="section"><div class="split"><h2>Новости и скидки</h2>' + link('Подписки →','subscriptions','more') +
+    '</div><div class="stories">' + channels.map(channel => link(avatar(channel) + '<span>' + channel.name + '</span>','story/' + channel.id,'story-link')).join('') +
+    '</div>' + (followed.length ? '<div class="channel-feed">' + followed.map(channel => channelPost(channel,state)).join('') +
+      '</div>' : empty('Подпишитесь на заведения, чтобы видеть их новости и скидки.','subscriptions','Выбрать заведения')) +
+    '</section><section class="section home-photos"><div class="split"><h2>Публикации</h2>' + link('Вся лента →','feed','more') +
+    '</div><div class="large-posts">' + allFeedPosts(state).slice(0,6).map(post => postCard(post,state)).join('') + '</div></section>';
+}
+function searchCatalog(query) {
+  for (const key of Object.keys(filters)) filters[key] = '';
+  filters.q = query.trim();
+  if (path()[0] === 'catalog') { render(); window.scrollTo(0,0); }
+  else location.hash = 'catalog';
 }
 function subscriptions(state) {
   return header('Подписки','Выберите, чьи новости и скидки будут на главной.') + '<div class="stack">' +
@@ -187,15 +176,15 @@ function restaurant(r, state, selected) {
     '<div class="row"><p class="eyebrow">' + r.cuisine + ' · ' + r.area + '</p><span class="tag gold">★ ' + r.rating + '</span></div><h1>' + r.name + '</h1><p>' + r.desc + '</p>' +
     '<dl class="venue-facts"><div><dt>Адрес</dt><dd>' + r.address + '</dd></div><div><dt>Часы работы</dt><dd>' + r.hours + '</dd></div><div><dt>Средний чек</dt><dd>' + cash(r.price) + '</dd></div></dl><div class="actions">' +
     link('Забронировать столик','book/' + r.id,'pill') + followButton(r.id,state) + action(favorite ? '♥ В избранном' : '♡ В избранное','favorite',r.id,'quiet','aria-pressed="' + favorite + '"') + '</div></div></section>' +
-    '<section class="section"><div class="split"><h2>Опубликованные фото</h2>' + link('Все фото · ' + photos.length,'venue-photos/' + r.id,'pill secondary') + '</div>' +
-    (activePhoto ? '<div class="spaced">' + postCard(activePhoto,state) + '</div>' : '') +
-    photoGrid(photos.slice(0,3),post => 'restaurant/' + r.id + '/' + post.id) + '</section>' +
+    (activePhoto ? '<section class="section">' + postCard(activePhoto,state) + '</section>' : '') +
     '<section class="section"><div class="split"><h2>Меню</h2><a class="pill secondary" href="#cart">Корзина · <span id="menu-cart-count">' + cartCount(state) +
     '</span></a></div><div class="actions">' + tags.map(tab => action(tab,'menu',tab,tab === active ? '' : 'secondary','aria-pressed="' + (tab === active) + '"')).join('') +
     '</div>' + (active === 'Тайное меню' ? '<p class="spaced muted">Особые позиции от шефа для гостей Restoranuz.</p>' : '') +
     '<div class="menu-grid spaced">' + r.menu.filter(d => active === 'Меню' ? d[4] !== 'Тайное меню' : active === d[4]).map(d =>
       '<article class="panel dish"><small>' + d[4] + '</small><h3>' + d[1] + '</h3><p class="muted">' + d[3] + '</p><div class="row"><strong>' + cash(d[2]) + '</strong>' +
-      action('Добавить','add',r.id + '/' + d[0],'','aria-label="Добавить ' + d[1] + '"') + '</div></article>').join('') + '</div></section>';
+      action('Добавить','add',r.id + '/' + d[0],'','aria-label="Добавить ' + d[1] + '"') + '</div></article>').join('') + '</div></section>' +
+    '<section class="section"><div class="split"><h2>Опубликованные фото</h2>' + link('Все фото · ' + photos.length,'venue-photos/' + r.id,'pill secondary') + '</div>' +
+    photoGrid(photos.slice(0,3),post => 'restaurant/' + r.id + '/' + post.id) + '</section>';
 }
 function cart(state) {
   if (!state.cart.length) return header('Корзина') + empty('Добавьте блюда из меню ресторана.','catalog');
@@ -314,7 +303,7 @@ function socialRestaurant(r,state,selected) {
     r.links.map(([label,url]) => '<a class="pill secondary" href="' + esc(url) + '">' + esc(label) + '</a>').join('') + '</div>' :
     '<p>Фотографии заведения и его гостей</p>';
   return '<section class="' + (cover ? 'venue-profile' : 'panel') + '">' + cover + '<div class="venue-info"><h1>' + esc(r.name) +
-    '</h1>' + details + '<div class="actions">' + (cover ? followButton(r.id,state) : '') + link('Добавить фото','new-post/' + r.id,'pill') +
+    '</h1>' + details + '<div class="actions">' + (cover ? followButton(r.id,state) : action(state.favorites.includes(r.id) ? 'В избранном' : 'В избранное','favorite',r.id,'quiet')) + link('Добавить фото','new-post/' + r.id,'pill') +
     '</div></div></section><section class="section"><h2>Опубликованные фото</h2>' +
     (active ? '<div class="spaced">' + postCard(active,state) + '</div>' : '') +
     (posts.length ? photoGrid(posts,post => 'restaurant/' + r.id + '/' + post.id) : empty('Пока фотографий нет.')) + '</section>';
@@ -396,7 +385,7 @@ function profile(state,tab) {
   if (tab === 'import') return profileImportForm();
   const person = state.profile;
   const posts = state.posts.filter(post => post.status === 'Опубликована');
-  const saved = catalog.filter(r => state.favorites.includes(r.id));
+  const saved = listedVenues.filter(r => state.favorites.includes(r.id));
   const favorites = tab === 'favorites';
   const unread = state.notices.filter(notice => !notice.read).length;
   const name = person.name || 'Гость Restoranuz';
@@ -412,7 +401,7 @@ function profile(state,tab) {
     action('Редактировать профиль','profile-panel','edit','quiet') + link('Добавить фото','new-post','pill secondary') + '</div>' +
     '<nav class="account-tabs" aria-label="Разделы профиля"><a href="#profile"' + (!favorites ? ' aria-current="page"' : '') + '>Публикации</a>' +
     '<a href="#profile/favorites"' + (favorites ? ' aria-current="page"' : '') + '>Избранное</a></nav><div id="profile-gallery">' +
-    (favorites ? (saved.length ? '<div class="photo-grid">' + saved.map(r => link('<img src="' + r.art + '.jpg" alt=""><span>' + r.name + '</span>','restaurant/' + r.id,'photo-tile')).join('') + '</div>' :
+    (favorites ? (saved.length ? '<div class="photo-grid">' + saved.map(r => link(placeCover(r,venueImage(r,state)) + '<span>' + esc(r.name) + '</span>','restaurant/' + r.id,'photo-tile')).join('') + '</div>' :
       empty('Сохраните понравившиеся рестораны.','catalog')) : (posts.length ?
       photoGrid(posts,post => 'restaurant/' + post.rid + '/' + post.id) :
       empty('Здесь будут ваши опубликованные фотографии.','new-post','Добавить фото'))) + '</div></section>' +
@@ -433,19 +422,22 @@ function render(focus) {
   const views = {home:() => home(state), catalog:() => browse(state), restaurant:() => r ? restaurant(r,state,selected) :
     feedVenue(id) ? socialRestaurant(feedVenue(id),state,selected) : empty('Ресторан не найден.','catalog'),
     cart:() => cart(state), book:() => r ? booking(r,state) : empty('Ресторан не найден.','catalog'), activity:() => activity(state), feed:() => feed(state),
-    favorites:() => header('Избранное') + (state.favorites.length ? cards(catalog.filter(item => state.favorites.includes(item.id)),state) : empty('Сохраните понравившиеся рестораны.','catalog')),
+    favorites:() => header('Избранное') + (state.favorites.length ? cards(listedVenues.filter(item => state.favorites.includes(item.id)),state) : empty('Сохраните понравившиеся рестораны.','catalog')),
     profile:() => profile(state,id), guest:() => guestProfile(id), maps:() => mobileMaps(), scan:() => mobileScanner(),
     subscriptions:() => subscriptions(state), story:() => story(id,state), photo:() => photoDetail(id,state),
     offers:() => offerList(id), offer:() => offerDetail(id),
     'venue-photos':() => venuePhotos(id,selected,state), 'new-post':() => newPost(state,id)};
+  document.querySelector('#cart-size').textContent = cartCount(state) || '';
+  const profileLink = document.querySelector('#profile-link');
+  profileLink.innerHTML = state.profile.avatar ? '<img src="' + esc(state.profile.avatar) + '" alt="">' :
+    esc((state.profile.name || 'Г').trim().slice(0,1).toUpperCase());
   unmountCityMap();
   document.body.classList.toggle('home-page',!page || page === 'home');
   document.body.classList.toggle('map-page',page === 'maps');
   document.body.classList.toggle('scan-page',page === 'scan');
-  document.body.classList.toggle('no-top-search',['scan','cart','profile','guest','feed','photo','venue-photos','new-post'].includes(page));
   app.innerHTML = Object.hasOwn(views,page) ? views[page]() : home(state);
   if (page === 'maps') mountCityMap();
-  const section = {restaurant:'catalog',book:'catalog',favorites:'profile',story:'home',subscriptions:'home',offers:'home',offer:'home',photo:'feed',guest:'feed','venue-photos':'feed','new-post':'feed'}[page] || page || 'home';
+  const section = {restaurant:'catalog',book:'catalog',favorites:'profile',story:'home',subscriptions:'home',offers:'offers',offer:'offers',photo:'feed',guest:'feed','venue-photos':'feed','new-post':'feed'}[page] || page || 'home';
   document.querySelectorAll('header nav a, .mobile-nav a').forEach(a => {
     if (a.hash === '#' + section) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
@@ -496,6 +488,7 @@ app.addEventListener('click', event => {
   const draft = name === 'qty' ? Object.fromEntries(new FormData(app.querySelector('[data-form="checkout"]'))) : null;
   try {
     switch (name) {
+      case 'suggest': searchCatalog(value); return;
       case 'favorite': service.toggle('favorites',value); break;
       case 'subscribe': service.toggle('subscriptions',value); break;
       case 'feed-filter': followedPhotos = value === 'followed'; break;
@@ -514,7 +507,9 @@ app.addEventListener('click', event => {
         break;
       case 'add':
         service.add(rid,dish);
-        document.querySelector('#menu-cart-count').textContent = cartCount(service.snapshot());
+        const count = cartCount(service.snapshot());
+        document.querySelector('#menu-cart-count').textContent = count;
+        document.querySelector('#cart-size').textContent = count;
         tell('Блюдо добавлено в корзину');
         return;
       case 'qty': service.quantity(rid,dish,Number(change)); break;
@@ -544,7 +539,7 @@ app.addEventListener('submit', async event => {
   const fields = Object.fromEntries(new FormData(form));
   try {
     switch (form.dataset.form) {
-      case 'search': filters.q = fields.q; location.hash = 'catalog'; return;
+      case 'search': searchCatalog(fields.q); return;
       case 'checkout': {
         const ids = service.checkout(fields);
         tell('Принято заказов · ' + ids.length);
@@ -599,13 +594,6 @@ app.addEventListener('submit', async event => {
     if (inline) inline.textContent = error.message;
     else tell(error.message);
   }
-});
-document.querySelector('#top-search')?.addEventListener('submit', event => {
-  event.preventDefault();
-  Object.keys(filters).forEach(key => { filters[key] = ''; });
-  filters.q = new FormData(event.currentTarget).get('q');
-  if (path()[0] === 'catalog') { render(); window.scrollTo(0,0); }
-  else location.hash = 'catalog';
 });
 window.addEventListener('pagehide', stopCamera);
 window.addEventListener('hashchange', () => { if (path()[0] !== 'scan') stopCamera(); render(); window.scrollTo(0,0); });

@@ -10,23 +10,25 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Restoranuz — рестораны Ташкента</title>
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="style.css">
-<script defer src="catalog.js"></script>
+<link rel="stylesheet" href="style.css?v=20">
+<script defer src="catalog.js?v=20"></script>
 <script defer src="service.js?v=18"></script>
 <script defer src="jsQR.js"></script>
 <script defer src="leaflet.js"></script>
 <script defer src="mobile.js"></script>
-<script defer src="app.js?v=19"></script>
+<script defer src="app.js?v=20"></script>
 <script defer src="install.js"></script>
 </head>
 <body>
 <header><div class="shell top">
 <a class="brand" href="#home">Restoranuz<span>.</span></a>
-<nav aria-label="Основное меню"><a href="#home">Главная</a><a href="#catalog">Рестораны</a><a href="#maps">Карты</a><a href="#feed">Лента</a><a href="#profile">Профиль</a></nav>
-<form class="search top-search" id="top-search" role="search">
-<input name="q" type="search" aria-label="Поиск ресторанов, кухонь или блюд" placeholder="Найти">
-<button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4 4"/></svg></button>
-</form></div></header>
+<nav aria-label="Основное меню"><a href="#home">Главная</a><a href="#catalog">Рестораны</a><a href="#maps">Карта</a><a href="#feed">Лента</a><a href="#offers">Акции</a></nav>
+<div class="tools">
+<a class="catalog-shortcut" href="#catalog" aria-label="Поиск ресторанов" title="Поиск ресторанов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>
+<a href="#favorites" aria-label="Избранное" title="Избранное"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21S2 15 2 8a5 5 0 0 1 10 0 5 5 0 0 1 10 0c0 7-10 13-10 13Z"/></svg></a>
+<a href="#cart" aria-label="Корзина" title="Корзина"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg><span id="cart-size"></span></a>
+<a id="profile-link" href="#profile" aria-label="Профиль" title="Профиль">Г</a>
+</div></div></header>
 <main class="shell" id="app"></main>
 <nav class="mobile-nav" aria-label="Навигация приложения">
 <a href="#home"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M9 20v-6h6v6"/></svg></span><span>Главная</span></a>

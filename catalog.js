@@ -37,3 +37,37 @@ window.RestoranusCatalog = [
   {id:'sumac',name:'Sumac',cuisine:'Восточная',area:'Мирабад',address:'ул. Айбека, 16',rating:'4,7',price:110000,art:'hummus',hours:'11:00–22:00',desc:'Левантийские мезе и тёплая пита, которой хочется делиться.',menu:[
     ['hum','Хумус с питой',42000,'Нут, тахини и оливковое масло','Закуски'],['kebab','Кебаб на углях',87000,'Баранина, сумах и печёные овощи','Горячее'],['bak','Ореховая пахлава',36000,'Фисташки и цветочный мёд','Десерты'],['mez','Сет мезе',105000,'Хумус, бабагануш и мухаммара','Тайное меню']]}
 ];
+
+window.RestoranuzOfferCategories = {
+  pair:{label:'1+1',hint:'Два по цене одного'},
+  discount:{label:'До −50%',hint:'Скидки на блюда'},
+  bonus:{label:'Бонусы',hint:'Возврат за заказ'},
+  combo:{label:'Комбо',hint:'Готовые наборы'},
+  gift:{label:'Подарки',hint:'Приятное дополнение'}
+};
+window.RestoranuzOffers = [
+  {id:'pizza-pair',type:'pair',rid:'forno',badge:'1+1',title:'Две «Маргариты»',detail:'Две одинаковые пиццы по цене одной.',terms:'По будням с 12:00 до 16:00, один набор на заказ.',price:79000,old:158000},
+  {id:'safran-lunch',type:'discount',rid:'safran',badge:'−50%',title:'Ачичук к обеду',detail:'Половина стоимости салата при заказе ташкентского плова.',terms:'В обед с 12:00 до 15:00, одна порция на заказ.',price:14500,old:29000},
+  {id:'evos-pair',type:'pair',rid:'evos',badge:'1+1',title:'Лаваш для двоих',detail:'Второй классический лаваш в подарок.',terms:'С понедельника по четверг, один набор на заказ.'},
+  {id:'oqtepa-pair',type:'pair',rid:'oqtepa',badge:'1+1',title:'Два куриных лаваша',detail:'Два куриных лаваша по цене одного.',terms:'По будням с 14:00 до 17:00.'},
+  {id:'feedup-pair',type:'pair',rid:'feedup',badge:'1+1',title:'Два бургера',detail:'Второй классический бургер в подарок.',terms:'По выходным, один набор на заказ.'},
+  {id:'nori-pair',type:'pair',rid:'nori',badge:'1+1',title:'Две порции эдамаме',detail:'Одна порция эдамаме в подарок ко второй.',terms:'По будням с 15:00 до 18:00.',price:34000,old:68000},
+  {id:'sumac-pair',type:'pair',rid:'sumac',badge:'1+1',title:'Две порции пахлавы',detail:'Вторая порция ореховой пахлавы в подарок.',terms:'При заказе навынос.',price:36000,old:72000},
+  {id:'nori-roll',type:'discount',rid:'nori',badge:'−20%',title:'Ролл с лососем',detail:'Скидка на одну порцию ролла с лососем.',terms:'С 15:00 до 18:00, при заказе навынос.',price:78400,old:98000},
+  {id:'forno-dessert',type:'discount',rid:'forno',badge:'−25%',title:'Тирамису к кофе',detail:'Скидка на десерт при заказе кофе.',terms:'По будням до 17:00.',price:34500,old:46000},
+  {id:'sumac-hummus',type:'discount',rid:'sumac',badge:'−30%',title:'Хумус с питой',detail:'Скидка на одну порцию хумуса с питой.',terms:'На самовывоз с 12:00 до 16:00.',price:29400,old:42000},
+  {id:'evos-lunch',type:'discount',rid:'evos',badge:'−15%',title:'Обеденное комбо',detail:'Скидка на лаваш, картофель и напиток в наборе.',terms:'По будням с 12:00 до 15:00.'},
+  {id:'feedup-snack',type:'discount',rid:'feedup',badge:'−40%',title:'Картофель к бургеру',detail:'Скидка на одну порцию картофеля при заказе бургера.',terms:'Одна скидка на заказ.'},
+  {id:'regular-bonus',type:'bonus',badge:'+5%',title:'Бонусы за завершённый заказ',detail:'5% от оплаченной суммы зачисляются на бонусный баланс.',terms:'1 бонус = 1 сум. Накопленными бонусами можно покрыть до 20% следующего заказа.'},
+  {id:'sumac-combo',type:'combo',rid:'sumac',badge:'Комбо',title:'Хумус и кебаб на двоих',detail:'Хумус с питой и две порции кебаба на углях.',terms:'Доступно на самовывоз.',price:189000,old:216000},
+  {id:'oqtepa-combo',type:'combo',rid:'oqtepa',badge:'Комбо',title:'Обед с лавашом',detail:'Лаваш, картофель и холодный напиток в одном наборе.',terms:'Цена действует на готовый набор.',price:49000},
+  {id:'feedup-combo',type:'combo',rid:'feedup',badge:'Комбо',title:'Два бургера на компанию',detail:'Два бургера, две порции картофеля и напитки.',terms:'Цена действует на готовый набор.',price:89000},
+  {id:'forno-gift',type:'gift',rid:'forno',badge:'Подарок',title:'Тирамису к ужину',detail:'Десерт в подарок при заказе двух пицц.',terms:'Один десерт на заказ, по пятницам с 18:00.'},
+  {id:'safran-gift',type:'gift',rid:'safran',badge:'Подарок',title:'Чай к столу',detail:'Чайник зелёного чая к двум порциям плова.',terms:'Один чайник на стол, при заказе в зале.'}
+];
+window.RestoranuzPersonalDiscounts = [
+  {id:'regular-safran',type:'bonus',rid:'safran',badge:'−20%',title:'Ташкентский плов',detail:'Скидка на порцию плова для постоянного гостя.',terms:'До конца месяца, пока действует статус в Safran.',price:54400,old:68000},
+  {id:'regular-forno',type:'bonus',rid:'forno',badge:'−15%',title:'Пицца «Маргарита»',detail:'Скидка на одну пиццу для постоянного гостя.',terms:'До конца месяца, пока действует статус в Forno 21.',price:67150,old:79000},
+  {id:'regular-nori',type:'bonus',rid:'nori',badge:'−25%',title:'Ролл с лососем',detail:'Скидка на одну порцию ролла для постоянного гостя.',terms:'До конца месяца, пока действует статус в Nori Room.',price:73500,old:98000},
+  {id:'regular-sumac',type:'bonus',rid:'sumac',badge:'−20%',title:'Хумус с питой',detail:'Скидка на порцию хумуса для постоянного гостя.',terms:'До конца месяца, пока действует статус в Sumac.',price:33600,old:42000}
+];

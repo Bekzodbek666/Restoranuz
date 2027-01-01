@@ -113,6 +113,16 @@ assert.match(route('restaurant/wendys-ecobazar'),/Ecobozor Chimgan/);
 assert.match(route('venue-photos/wendys-ecobazar'),/href="#restaurant\/wendys-ecobazar"/);
 const diningPosts = vm.runInContext('guestPosts',context);
 const directory = route('catalog');
+assert.equal((directory.match(/class="card place"/g) || []).length,12);
+vm.runInContext("service.toggle('favorites','terrace-100')",context);
+assert.match(route('profile/favorites'),/href="#restaurant\/terrace-100"/);
+assert.match(route('favorites'),/Terrace 100/);
+vm.runInContext("service.toggle('favorites','terrace-100')",context);
+for (const [term,venue] of [['Плов','Safran'],['Пицца','Forno 21'],['Роллы','Nori Room'],['Хумус','Sumac']]) {
+  vm.runInContext("filters.budget = '130000'; searchCatalog(" + JSON.stringify(term) + ")",context);
+  assert.ok(route('catalog').includes(venue),term);
+}
+vm.runInContext("searchCatalog('')",context);
 assert.equal(diningPosts.length,6);
 for (const {id,rid,guest,photo,photoId} of diningPosts) {
   assert.ok(directory.includes('href="#restaurant/' + rid + '"'));
