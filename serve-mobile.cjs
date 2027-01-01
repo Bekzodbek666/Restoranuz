@@ -15,7 +15,8 @@ const mime = {
 };
 const assets = new Set(['index.html','style.css','app.js','service.js','catalog.js','install.js','offline.js',
   'manifest.webmanifest','icon-192.png','icon-512.png','hero.jpg','plov.jpg','pizza.jpg','sushi.jpg','hummus.jpg','room.jpg','mobile.js','jsQR.js','leaflet.js','leaflet.css',
-  'guest-safran.jpg','guest-forno.jpg','feed-evos.jpg','feed-oqtepa.jpg','safran-table.jpg','guest-nori.jpg','forno-oven.jpg','sumac-mezze.jpg','guest-oqtepa.jpg','feedup-counter.jpg']);
+  'guest-safran.jpg','guest-forno.jpg','feed-evos.jpg','feed-oqtepa.jpg','safran-table.jpg','guest-nori.jpg','forno-oven.jpg','sumac-mezze.jpg','guest-oqtepa.jpg','feedup-counter.jpg',
+  'guest-dining-7444736.jpg','guest-dining-8775040.jpg','guest-dining-1267321.jpg','guest-dining-7444129.jpg','guest-dining-16311689.jpg','guest-dining-8921578.jpg']);
 const server = http.createServer(async (req,res) => {
   const path = req.url.split('?')[0];
   const file = path === '/' ? 'index.html' : path.slice(1);

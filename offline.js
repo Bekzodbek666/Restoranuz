@@ -1,8 +1,9 @@
 'use strict';
-const cacheName = 'restoranus-client-mobile-v16';
+const cacheName = 'restoranus-client-mobile-v17';
 const files = ['./index.html','./style.css','./catalog.js','./service.js','./app.js','./install.js',
   './manifest.webmanifest','./icon-192.png','./icon-512.png','./hero.jpg','./plov.jpg','./pizza.jpg','./sushi.jpg','./hummus.jpg','./room.jpg','./mobile.js','./jsQR.js','./leaflet.js','./leaflet.css',
-  './guest-safran.jpg','./guest-forno.jpg','./feed-evos.jpg','./feed-oqtepa.jpg','./safran-table.jpg','./guest-nori.jpg','./forno-oven.jpg','./sumac-mezze.jpg','./guest-oqtepa.jpg','./feedup-counter.jpg'];
+  './guest-safran.jpg','./guest-forno.jpg','./feed-evos.jpg','./feed-oqtepa.jpg','./safran-table.jpg','./guest-nori.jpg','./forno-oven.jpg','./sumac-mezze.jpg','./guest-oqtepa.jpg','./feedup-counter.jpg',
+  './guest-dining-7444736.jpg','./guest-dining-8775040.jpg','./guest-dining-1267321.jpg','./guest-dining-7444129.jpg','./guest-dining-16311689.jpg','./guest-dining-8921578.jpg'];
 const known = new Set(files.map(file => new URL(file,self.registration.scope).href));
 
 self.addEventListener('install', event => {

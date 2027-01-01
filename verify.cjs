@@ -111,6 +111,22 @@ assert.match(route('restaurant/terrace-100'),/Мукими, 100/);
 assert.match(app.innerHTML,/href="tel:\+998884704444"/);
 assert.match(route('restaurant/wendys-ecobazar'),/Ecobozor Chimgan/);
 assert.match(route('venue-photos/wendys-ecobazar'),/href="#restaurant\/wendys-ecobazar"/);
+const diningPosts = vm.runInContext('guestPosts',context);
+const directory = route('catalog');
+assert.equal(diningPosts.length,6);
+for (const {id,rid,guest,photo,photoId} of diningPosts) {
+  assert.ok(directory.includes('href="#restaurant/' + rid + '"'));
+  const publicationLink = 'href="#restaurant/' + rid + '/' + id + '"';
+  assert.ok(route('feed').includes(publicationLink));
+  assert.ok(route('guest/' + guest).includes(publicationLink));
+  assert.ok(route('restaurant/' + rid).includes(publicationLink));
+  const publication = route('restaurant/' + rid + '/' + id);
+  assert.ok(publication.includes('href="#guest/' + guest + '"'));
+  assert.ok(publication.includes('https://www.pexels.com/photo/' + photoId + '/'));
+  assert.equal(fs.readFileSync(require('node:path').join(__dirname,photo)).readUInt16BE(0),0xffd8);
+  assert.ok(read('offline.js').includes(photo));
+  assert.ok(read('serve-mobile.cjs').includes(photo));
+}
 assert.match(route('venue-photos/evos/' + photoPost.id),/Фото из EVOS/);
 assert.doesNotMatch(route('venue-photos/safran'),/Фото из EVOS|feed-evos/);
 assert.match(route('profile'),/Подписчики/);

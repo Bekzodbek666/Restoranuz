@@ -10,6 +10,7 @@ const action = (label, name, value = '', cls = '', attrs = '') => '<button type=
 const header = (title, text = '') => '<div class="head"><h1>' + title + '</h1>' + (text ? '<p class="muted">' + text + '</p>' : '') + '</div>';
 const empty = (text, target = '', label = 'Посмотреть рестораны') => '<div class="empty"><p>' + text + '</p>' + (target ? link(label,target,'pill') : '') + '</div>';
 const catalog = service.catalog;
+const listedVenues = service.venues.filter(venue => venue.address);
 const cartCount = state => state.cart.reduce((sum,row) => sum + row.qty,0);
 const filters = {q:'',cuisine:'',area:'',budget:'',sort:''};
 const menuTabs = {};
@@ -23,6 +24,8 @@ function tell(message) {
   toastTimer = setTimeout(() => { toast.textContent = ''; }, 3300);
 }
 function card(r, state) {
+  if (!r.menu) return '<article class="card"><div class="card-body"><small>' + esc(r.cuisine + ' · ' + r.area) + '</small><h3>' +
+    link(esc(r.name),'restaurant/' + r.id) + '</h3><p>' + esc(r.desc) + '</p><small>' + esc(r.address) + '</small></div></article>';
   const favorite = state.favorites.includes(r.id);
   return '<article class="card">' + link('<img src="' + r.art + '.jpg" alt="" loading="lazy">','restaurant/' + r.id) +
     action(favorite ? '♥' : '♡','favorite',r.id,'heart','aria-label="Избранное · ' + r.name + '" aria-pressed="' + favorite + '"') +
@@ -160,14 +163,14 @@ function story(id,state) {
 }
 function results(state) {
   const q = filters.q.trim().toLowerCase();
-  const found = catalog.filter(r => (!filters.cuisine || r.cuisine === filters.cuisine) && (!filters.area || r.area === filters.area) && (!filters.budget || r.price <= Number(filters.budget)) &&
-    [r.name,r.cuisine,r.area,r.address,r.desc,...r.menu.filter(m => m[4] !== 'Тайное меню').map(m => m[1])].join(' ').toLowerCase().includes(q));
-  if (filters.sort === 'rating') found.sort((a,b) => b.rating.localeCompare(a.rating));
-  if (filters.sort === 'price') found.sort((a,b) => a.price - b.price);
+  const found = listedVenues.filter(r => (!filters.cuisine || r.cuisine === filters.cuisine) && (!filters.area || r.area === filters.area) && (!filters.budget || r.price <= Number(filters.budget)) &&
+    [r.name,r.cuisine,r.area,r.address,r.desc,...(r.menu || []).filter(m => m[4] !== 'Тайное меню').map(m => m[1])].join(' ').toLowerCase().includes(q));
+  if (filters.sort === 'rating') found.sort((a,b) => (b.rating || '').localeCompare(a.rating || ''));
+  if (filters.sort === 'price') found.sort((a,b) => (a.price ?? Infinity) - (b.price ?? Infinity));
   return '<p class="muted">Найдено заведений · ' + found.length + '</p>' + (found.length ? cards(found,state) : empty('По этим параметрам ничего не найдено.'));
 }
 function browse(state) {
-  const choices = key => [...new Set(catalog.map(r => r[key]))].map(v => [v,v]);
+  const choices = key => [...new Set(listedVenues.map(r => r[key]))].map(v => [v,v]);
   const select = (key,label,values) => '<select aria-label="' + label + '" data-filter="' + key + '">' + options([['',label],...values],filters[key]) + '</select>';
   return header('Рестораны Ташкента','Поиск по названию, району, кухне или блюду.') +
     '<div class="filterbar"><input data-filter="q" type="search" aria-label="Поиск" placeholder="Поиск ресторанов и блюд" value="' + esc(filters.q) + '">' +
@@ -230,9 +233,19 @@ function activity(state) {
     '<h2 class="spaced">Бронирования</h2>' + (bookings || empty('У вас пока нет бронирований.')) + '</div><section class="stack"><div class="row"><h2>Уведомления</h2>' +
     (state.notices.some(n => !n.read) ? action('Прочитать все','read','','quiet') : '') + '</div>' + (notices || empty('Уведомлений пока нет.')) + '</section></div>';
 }
+const guestNames = {kamilla:'Камилла',rustam:'Рустам',nargiza:'Наргиза'};
+const guestPosts = [
+  {rid:'besh-qozon',guest:'kamilla',photoId:'7444736',body:'Обед с друзьями'},
+  {rid:'afsona',guest:'rustam',photoId:'8775040',body:'Встретились за ужином'},
+  {rid:'caravan',guest:'nargiza',photoId:'1267321',body:'Вечер в компании'},
+  {rid:'gruzinskiy-dvorik',guest:'kamilla',photoId:'7444129',body:'Собрались за большим столом'},
+  {rid:'jumanji',guest:'rustam',photoId:'16311689',body:'Ужин после прогулки'},
+  {rid:'navvat-broadway',guest:'nargiza',photoId:'8921578',body:'Встреча на выходных'}
+].map(post => ({...post,id:'guest-' + post.rid,photo:'guest-dining-' + post.photoId + '.jpg',author:guestNames[post.guest]}));
 const seed = [
   {id:'kitchen-evos',rid:'evos',photo:'feed-evos.jpg',author:'EVOS',body:'Лаваш, картофель и напиток в обеденном комбо.'},
   {id:'guest-safran',rid:'safran',photo:'guest-safran.jpg',author:'Малика',body:'Обед с подругой в Safran. За пловом лучше приходить к обеду.'},
+  ...guestPosts,
   {id:'room-nori',rid:'nori',photo:'room.jpg',author:'Nori Room',body:'Столики в зале уже готовы к вечерним гостям.'},
   {id:'room-oqtepa',rid:'oqtepa',photo:'feed-oqtepa.jpg',author:'Oqtepa',body:'Вечер в зале — фото из подборки заведения.'},
   {id:'guest-forno',rid:'forno',photo:'guest-forno.jpg',author:'Тимур',body:'Маргарита прямо из печи — мой фаворит.'},
@@ -257,18 +270,20 @@ const openComments = new Set();
 function postCard(post,state) {
   const r = feedVenue(post.rid);
   const liked = state.likes.includes(post.id);
-  const author = esc(post.author === 'Гость Restoranus' ? 'Гость Restoranuz' : post.author);
+  const authorName = esc(post.author === 'Гость Restoranus' ? 'Гость Restoranuz' : post.author);
+  const author = post.guest ? link(authorName,'guest/' + post.guest) : authorName;
+  const credit = post.photoId ? '<p class="muted">Демо-публикация · <a href="https://www.pexels.com/photo/' + post.photoId + '/">Иллюстрация из Pexels</a></p>' : '';
   const venueRoute = 'restaurant/' + r.id;
   const id = String(post.id);
   const comments = state.comments.filter(item => item.postId === id);
   const listing = comments.map(item => '<p class="body-text"><strong>' + esc(item.author) + '</strong> ' + esc(item.body) + '</p>').join('');
   return '<article class="card post photo-detail"><div class="post-byline"><strong>' + author + '</strong>' + link(r.name,venueRoute,'post-venue') + '</div>' +
-    link('<img src="' + postImage(post) + '" alt="Фото публикации · ' + r.name + '" loading="lazy">',venueRoute,'post-image') +
+    link('<img src="' + postImage(post) + '" alt="' + (post.photoId ? 'Иллюстрация: гости за столом' : 'Фото публикации · ' + esc(r.name)) + '" loading="lazy">',venueRoute,'post-image') +
     '<div class="post-footer"><div class="post-actions">' +
     action(postIcon('M12 20.5s-8-4.8-8-10.1A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8 2.4c0 5.3-8 10.1-8 10.1z',liked),'like',id,'post-icon','aria-label="Нравится" aria-pressed="' + liked + '"') +
     action(commentIcon + (comments.length ? '<span>' + comments.length + '</span>' : ''),'show-comments',id,'post-icon','aria-label="Комментарии" aria-expanded="' + openComments.has(id) + '"') +
     '<a href="#' + venueRoute + '" class="post-icon post-go" aria-label="Перейти на страницу ' + esc(r.name) + '" title="Перейти на страницу">' + venueIcon + '</a></div>' +
-    '<p class="body-text post-caption">' + esc(post.body) + '</p><div class="post-comments stack"' + (openComments.has(id) ? '' : ' hidden') + '>' +
+    '<p class="body-text post-caption">' + esc(post.body) + '</p>' + credit + '<div class="post-comments stack"' + (openComments.has(id) ? '' : ' hidden') + '>' +
     (listing || '<p class="muted">Комментариев пока нет.</p>') + '<form class="stack" data-form="comment"><input type="hidden" name="postId" value="' + id +
     '"><label>Комментарий<input name="body" required maxlength="280"></label><div class="error" role="alert"></div><button>Отправить</button></form></div></div></article>';
 }
@@ -276,7 +291,7 @@ function photoGrid(posts,target) {
   return '<div class="photo-grid">' + posts.map(post => {
     const r = feedVenue(post.rid);
     return '<a class="photo-tile" href="#' + target(post) + '" aria-label="' + esc(post.author + ' · ' + r.name) +
-      '"><img src="' + postImage(post) + '" alt="" loading="lazy"><span>' + r.name + '</span></a>';
+      '"><img src="' + postImage(post) + '" alt="" loading="lazy"><span>' + esc(r.name) + (post.photoId ? ' · Демо' : '') + '</span></a>';
   }).join('') + '</div>';
 }
 let followedPhotos = false;
@@ -294,7 +309,7 @@ function socialRestaurant(r,state,selected) {
   const active = posts.find(post => String(post.id) === selected);
   const cover = r.art ? '<img class="venue-cover" src="' + r.art + '.jpg" alt="">' : '';
   const details = r.address ? '<p>' + esc(r.address) + '</p><p>' + esc(r.desc) + '</p>' +
-    '<p><a href="tel:' + esc(r.phone.replace(/ /g,'')) + '">' + esc(r.phone) + '</a></p>' +
+    (r.phone ? '<p><a href="tel:' + esc(r.phone.replace(/ /g,'')) + '">' + esc(r.phone) + '</a></p>' : '') +
     (r.hours ? '<p>' + esc(r.hours) + '</p>' : '') + '<div class="actions">' +
     r.links.map(([label,url]) => '<a class="pill secondary" href="' + esc(url) + '">' + esc(label) + '</a>').join('') + '</div>' :
     '<p>Фотографии заведения и его гостей</p>';
@@ -318,6 +333,12 @@ function venuePhotos(id,selected,state) {
 function photoDetail(id,state) {
   const post = allFeedPosts(state).find(item => String(item.id) === id);
   return link('К фотографиям','feed','pill secondary') + (post ? '<div class="spaced">' + postCard(post,state) + '</div>' : empty('Публикация не найдена.'));
+}
+function guestProfile(id) {
+  if (!Object.hasOwn(guestNames,id)) return empty('Профиль не найден.','feed','К ленте');
+  const posts = guestPosts.filter(post => post.guest === id);
+  return header(guestNames[id],'Демонстрационный профиль гостя') + link('К ленте','feed','pill secondary') +
+    '<section class="section"><h2>Публикации · ' + posts.length + '</h2>' + photoGrid(posts,post => 'restaurant/' + post.rid + '/' + post.id) + '</section>';
 }
 function newPost(state,venueId) {
   const pending = state.posts.filter(p => p.status === 'На модерации');
@@ -389,7 +410,7 @@ function render(focus) {
     feedVenue(id) ? socialRestaurant(feedVenue(id),state,selected) : empty('Ресторан не найден.','catalog'),
     cart:() => cart(state), book:() => r ? booking(r,state) : empty('Ресторан не найден.','catalog'), activity:() => activity(state), feed:() => feed(state),
     favorites:() => header('Избранное') + (state.favorites.length ? cards(catalog.filter(item => state.favorites.includes(item.id)),state) : empty('Сохраните понравившиеся рестораны.','catalog')),
-    profile:() => profile(state,id), maps:() => mobileMaps(), scan:() => mobileScanner(),
+    profile:() => profile(state,id), guest:() => guestProfile(id), maps:() => mobileMaps(), scan:() => mobileScanner(),
     subscriptions:() => subscriptions(state), story:() => story(id,state), photo:() => photoDetail(id,state),
     offers:() => offerList(id), offer:() => offerDetail(id),
     'venue-photos':() => venuePhotos(id,selected,state), 'new-post':() => newPost(state,id)};
@@ -397,10 +418,10 @@ function render(focus) {
   document.body.classList.toggle('home-page',!page || page === 'home');
   document.body.classList.toggle('map-page',page === 'maps');
   document.body.classList.toggle('scan-page',page === 'scan');
-  document.body.classList.toggle('no-top-search',['scan','cart','profile','feed','photo','venue-photos','new-post'].includes(page));
+  document.body.classList.toggle('no-top-search',['scan','cart','profile','guest','feed','photo','venue-photos','new-post'].includes(page));
   app.innerHTML = Object.hasOwn(views,page) ? views[page]() : home(state);
   if (page === 'maps') mountCityMap();
-  const section = {restaurant:'catalog',book:'catalog',favorites:'profile',story:'home',subscriptions:'home',offers:'home',offer:'home',photo:'feed','venue-photos':'feed','new-post':'feed'}[page] || page || 'home';
+  const section = {restaurant:'catalog',book:'catalog',favorites:'profile',story:'home',subscriptions:'home',offers:'home',offer:'home',photo:'feed',guest:'feed','venue-photos':'feed','new-post':'feed'}[page] || page || 'home';
   document.querySelectorAll('header nav a, .mobile-nav a').forEach(a => {
     if (a.hash === '#' + section) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');

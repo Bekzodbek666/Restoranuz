@@ -3,13 +3,29 @@ window.RestoranuzSocialVenues = [
   {id:'evos',name:'EVOS',art:'feed-evos'},
   {id:'oqtepa',name:'Oqtepa',art:'feed-oqtepa'},
   {id:'feedup',name:'FEEDUP',art:'room'},
-  {id:'terrace-100',name:'Terrace 100',address:'Ташкент, Чиланзарский район, ул. Мукими, 100',
+  {id:'terrace-100',name:'Terrace 100',cuisine:'Смешанная',area:'Чиланзар',address:'Ташкент, Чиланзарский район, ул. Мукими, 100',
     phone:'+998 88 470 44 44',hours:'С 12:00. Время закрытия уточняйте по телефону.',
     desc:'Ресторан и бар со смешанной кухней и открытой террасой с раздвижной крышей. В меню встречаются паста, удон и роллы. Здесь проходят квизы. Есть парковка и Wi-Fi. Яндекс Карты указывают средний счёт до 200 000 сум.',
     links:[['Яндекс Карты','https://yandex.uz/maps/org/terrace100/101180882563/'],['Афиша квизов','https://keen.events/tashkent/mesta/1655-terrace-100/'],['Instagram','https://www.instagram.com/terrace100rest/']]},
-  {id:'wendys-ecobazar',name:'Wendy’s · Экобазар',address:'Ташкент, рынок Ecobozor Chimgan, ул. Темур Малик',
+  {id:'wendys-ecobazar',name:'Wendy’s · Экобазар',cuisine:'Фастфуд',area:'Мирзо-Улугбек',address:'Ташкент, рынок Ecobozor Chimgan, ул. Темур Малик',
     phone:'+998 77 374 01 11',desc:'Филиал Wendy’s у Экобазара на Чимгане. Есть самовывоз и доставка.',
-    links:[['Экобазар на карте','https://orgcatalog.com/en/orgs/wendys-chimgan/'],['Яндекс Карты','https://yandex.uz/maps/org/wendy_s/167810484506/']]}
+    links:[['Экобазар на карте','https://orgcatalog.com/en/orgs/wendys-chimgan/'],['Яндекс Карты','https://yandex.uz/maps/org/wendy_s/167810484506/']]},
+  {id:'besh-qozon',name:'Besh Qozon · Центр плова',cuisine:'Узбекская',area:'Юнусабад',address:'ул. Ифтихор, 1, рядом с телебашней',
+    desc:'Центр узбекского плова с открытой кухней и большими казанами.',
+    links:[['Visit Tashkent','https://visit.tashkent.uz/more/restaurant/153']]},
+  {id:'afsona',name:'Afsona · Шевченко',cuisine:'Узбекская',area:'Мирабад',address:'ул. Тараса Шевченко, 30',
+    desc:'Ресторан современной узбекской кухни.',links:[['Яндекс Карты','https://yandex.uz/maps/org/afsona/188280923596/']]},
+  {id:'caravan',name:'Caravan',cuisine:'Узбекская',area:'Яккасарай',address:'ул. Абдуллы Каххара, 22',
+    desc:'Ресторан традиционной узбекской кухни с внутренним двориком.',
+    links:[['Страница ресторана','https://t.me/s/restoran_caravan'],['Яндекс Карты','https://yandex.com/maps/org/caravan/163533281445/']]},
+  {id:'gruzinskiy-dvorik',name:'Грузинский дворик',cuisine:'Грузинская',area:'Яккасарай',address:'ул. Абдуллы Каххара, 15',
+    desc:'Ресторан грузинской кухни в Яккасарае.',links:[['Яндекс Карты','https://yandex.com/maps/org/gruzinskiy_dvorik/200111620932/']]},
+  {id:'jumanji',name:'Jumanji',cuisine:'Смешанная',area:'Яккасарай',address:'ул. Юсуфа Хос Ходжиба, 62/2',
+    desc:'Ресторан кухни фьюжн с летней террасой.',hours:'Пн–сб 12:00–23:00, вс 17:00–23:00.',
+    links:[['Сайт ресторана','https://jumanji.uz/kontakty'],['Яндекс Карты','https://yandex.uz/maps/org/jumanji/1734820998/']]},
+  {id:'navvat-broadway',name:'Navvat Broadway',cuisine:'Смешанная',area:'Юнусабад',address:'ул. Сайилгох, 7, у ТЦ «Пойтахт»',
+    desc:'Ресторан на Бродвее с узбекскими и европейскими блюдами.',
+    links:[['Карточка заведения','https://lebazar.uz/navvat/']]}
 ];
 window.RestoranusCatalog = [
   {id:'safran',name:'Safran',cuisine:'Узбекская',area:'Мирабад',address:'ул. Тараса Шевченко, 21',rating:'4,9',price:125000,art:'plov',hours:'11:00–23:00',desc:'Узбекская кухня, большая печь и плов для неспешного обеда.',menu:[
