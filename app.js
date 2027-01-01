@@ -401,13 +401,14 @@ function profile(state,tab) {
   const unread = state.notices.filter(notice => !notice.read).length;
   const name = person.name || 'Гость Restoranuz';
   const avatar = person.avatar ? '<img src="' + esc(person.avatar) + '" alt="">' : esc(name.trim().slice(0,1).toUpperCase());
+  const bio = (person.username ? '<strong>@' + esc(person.username) + '</strong>' : '') +
+    (person.bio ? '<p class="body-text">' + esc(person.bio) + '</p>' : '');
   const stat = (number,label) => '<span class="profile-stat"><strong>' + number + '</strong><span>' + label + '</span></span>';
-  return '<section class="account"><div class="row account-top"><h1>' + (person.username ? '@' + esc(person.username) : 'Профиль') +
+  return '<section class="account"><div class="row account-top"><h1>' + esc(name) +
     '</h1>' + action(postIcon('M4 6h16M4 12h16M4 18h16'),'profile-panel','','post-icon','aria-label="Открыть меню профиля"') + '</div>' +
     '<div class="account-overview"><div class="account-avatar">' + avatar + '</div><div class="profile-stats">' +
     link(stat(posts.length,'Публикации'),'profile') + link(stat(state.subscriptions.length,'Подписки'),'subscriptions') +
-    stat(0,'Подписчики') + '</div></div><div class="account-bio"><strong>' + esc(name) + '</strong>' +
-    (person.bio ? '<p class="body-text">' + esc(person.bio) + '</p>' : '') + '</div><div class="account-actions">' +
+    stat(0,'Подписчики') + '</div></div>' + (bio ? '<div class="account-bio">' + bio + '</div>' : '') + '<div class="account-actions">' +
     action('Редактировать профиль','profile-panel','edit','quiet') + link('Добавить фото','new-post','pill secondary') + '</div>' +
     '<nav class="account-tabs" aria-label="Разделы профиля"><a href="#profile"' + (!favorites ? ' aria-current="page"' : '') + '>Публикации</a>' +
     '<a href="#profile/favorites"' + (favorites ? ' aria-current="page"' : '') + '>Избранное</a></nav><div id="profile-gallery">' +

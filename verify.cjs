@@ -33,7 +33,7 @@ assert.equal(loyalty.regularVisits('safran'),0);
 loyaltyOrder('safran','plov');
 assert.equal(loyalty.snapshot().orders[0].bonusRate,5);
 service.toggle('favorites','safran');
-service.profile({...contact,birthDate:'1995-03-20'});
+service.profile({...contact,birthDate:'1995-03-20',username:'demo_guest'});
 service.add('safran','plov');
 service.add('safran','lamb');
 service.quantity('safran','plov',1);
@@ -130,6 +130,7 @@ for (const {id,rid,guest,photo,photoId} of diningPosts) {
 assert.match(route('venue-photos/evos/' + photoPost.id),/Фото из EVOS/);
 assert.doesNotMatch(route('venue-photos/safran'),/Фото из EVOS|feed-evos/);
 assert.match(route('profile'),/Подписчики/);
+assert.match(app.innerHTML,/<h1>Демо<\/h1>[\s\S]*class="account-bio"><strong>@demo_guest<\/strong>/);
 assert.match(app.innerHTML,/name="birthDate" autocomplete="bday" value="1995-03-20"/);
 assert.doesNotMatch(app.innerHTML,/name="phone" type="tel" required/);
 assert.match(app.innerHTML,/photo-grid/);
