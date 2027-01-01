@@ -120,6 +120,28 @@ window.createRestoranusService = function (storage, now = Date.now) {
       try { save(); }
       catch (error) { data.profile = previous; throw error; }
     },
+    importProfile({name,birthDate,posts}) {
+      const birthTime = new Date(birthDate + 'T00:00:00Z');
+      if (typeof name !== 'string' || !name.trim() || name.trim().length > 70 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || !Number.isFinite(birthTime.getTime()) ||
+        birthTime.toISOString().slice(0,10) !== birthDate || birthTime.getTime() > now()) {
+        throw Error('Проверьте имя и дату рождения в файле.');
+      }
+      const profile = {...data.profile,name:name.trim(),birthDate};
+      let sequence = data.sequence;
+      const additions = [];
+      for (const {rid,body,photo} of posts) {
+        if (!venue(rid) || typeof body !== 'string' || !body.trim() || body.length > 600) throw Error('Проверьте отметки заведений и подписи к фото.');
+        const matches = post => post.rid === rid && post.photo === photo;
+        if (!data.posts.some(matches) && !additions.some(matches)) additions.push({
+          id:++sequence,rid,body:body.trim(),photo,author:profile.name,status:'Опубликована',at:now()
+        });
+      }
+      const next = {...data,profile,sequence,posts:[...additions,...data.posts]};
+      try { storage.setItem(key,JSON.stringify(next)); }
+      catch { throw Error('Не хватает места для сохранения профиля и фото в этом браузере.'); }
+      data = next;
+    },
     markRead() { data.notices.forEach(item => {item.read = true;}); save(); },
     advance(id) {
       const order = data.orders.find(item => item.id === id);

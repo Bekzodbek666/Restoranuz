@@ -133,6 +133,23 @@ assert.match(route('profile'),/Подписчики/);
 assert.match(app.innerHTML,/name="birthDate" autocomplete="bday" value="1995-03-20"/);
 assert.doesNotMatch(app.innerHTML,/name="phone" type="tel" required/);
 assert.match(app.innerHTML,/photo-grid/);
+assert.match(route('profile/import'),/Импортировать профиль/);
+const importData = new Map();
+const importStorage = {getItem:key => importData.get(key),setItem:(key,value) => importData.set(key,value)};
+const importService = context.window.createRestoranusService(importStorage,clock);
+const imported = {name:'Гость',birthDate:'1995-03-20',posts:[
+  {rid:'terrace-100',body:'Квиз',photo:testPhoto},{rid:'wendys-ecobazar',body:'Встреча',photo:testPhoto}
+]};
+importService.profile({phone:contact.phone});
+importService.importProfile(imported);
+importService.importProfile(imported);
+assert.throws(() => importService.importProfile({...imported,birthDate:'1995-02-30'}));
+assert.throws(() => importService.importProfile({...imported,name:'Другое имя',posts:[...imported.posts,{rid:'unknown'}]}));
+const importedState = context.window.createRestoranusService(importStorage,clock).snapshot();
+assert.equal(importedState.profile.name,'Гость');
+assert.equal(importedState.profile.birthDate,imported.birthDate);
+assert.equal(importedState.profile.phone,contact.phone);
+assert.deepEqual([...importedState.posts.map(item => item.rid)],['terrace-100','wendys-ecobazar']);
 assert.match(route('profile/favorites'),/href="#restaurant\/safran"/);
 assert.match(app.innerHTML,/account-drawer/);
 assert.equal((route('home').match(/class="card post photo-detail"/g) || []).length,6);

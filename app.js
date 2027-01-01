@@ -370,7 +370,30 @@ function preparePostPhoto(file) {
     image.src = url;
   });
 }
+function profileImportForm() {
+  return header('Импорт профиля') + '<section class="panel"><form class="stack" data-form="profile-import">' +
+    '<p>Имя, дата рождения и фотографии из файла сохранятся в этом браузере.</p>' +
+    '<label>Файл профиля<input type="file" name="profileFile" accept=".json,application/json" required></label>' +
+    '<div class="error" role="alert"></div><button>Импортировать профиль</button></form></section>';
+}
+async function readProfileImport(file) {
+  if (!file?.size || file.size > 15 * 1024 * 1024) throw Error('Выберите файл профиля размером до 15 МБ.');
+  let entry;
+  try { entry = JSON.parse(await file.text()); }
+  catch { throw Error('Не удалось прочитать файл профиля.'); }
+  if (entry?.format !== 'restoranuz-profile-v1' || !Array.isArray(entry.posts) || entry.posts.length > 10) throw Error('Неверный формат файла профиля.');
+  const posts = [];
+  for (const post of entry.posts) {
+    const {rid,body,jpeg} = post || {};
+    if (typeof jpeg !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(jpeg)) throw Error('В файле есть повреждённая фотография.');
+    const bytes = Uint8Array.from(atob(jpeg),character => character.charCodeAt(0));
+    const photo = await preparePostPhoto(new Blob([bytes],{type:'image/jpeg'}));
+    posts.push({rid,body,photo});
+  }
+  return {name:entry.name,birthDate:entry.birthDate,posts};
+}
 function profile(state,tab) {
+  if (tab === 'import') return profileImportForm();
   const person = state.profile;
   const posts = state.posts.filter(post => post.status === 'Опубликована');
   const saved = catalog.filter(r => state.favorites.includes(r.id));
@@ -395,7 +418,7 @@ function profile(state,tab) {
     '<dialog id="profile-panel" class="account-drawer" aria-labelledby="account-menu-title"><div class="row"><h2 id="account-menu-title">Личный кабинет</h2>' +
     '<form method="dialog"><button class="post-icon" aria-label="Закрыть">×</button></form></div><div class="account-menu">' +
     link('Корзина · ' + cartCount(state),'cart') + link('Заказы и брони','activity') +
-    link('Уведомления' + (unread ? ' · ' + unread : ''),'activity') + link('Подписки на заведения','subscriptions') + link('Избранное','profile/favorites') +
+    link('Уведомления' + (unread ? ' · ' + unread : ''),'activity') + link('Подписки на заведения','subscriptions') + link('Избранное','profile/favorites') + link('Импорт профиля','profile/import') +
     '<details><summary>Бонусы <strong>' + cash(state.bonuses) + '</strong></summary><p>Обычное начисление — 5%. Для постоянных гостей — 10% в заведении, где получен статус. Бонусами можно покрыть до 20% заказа.</p>' + link('Мои личные бонусы','offers/bonus','pill secondary') + '</details>' +
     '<details id="edit-account"><summary>Редактировать профиль</summary><form class="stack" data-form="profile">' + contact(person, false) +
     '<label>Дата рождения<input type="date" name="birthDate" autocomplete="bday" value="' + esc(person.birthDate) + '"></label>' +
@@ -556,6 +579,17 @@ app.addEventListener('submit', async event => {
         tell('Профиль сохранён');
         if (path()[0] !== 'profile') return;
         break;
+      }
+      case 'profile-import': {
+        const submit = form.querySelector('button');
+        if (submit.disabled) return;
+        submit.disabled = true;
+        try {
+          service.importProfile(await readProfileImport(fields.profileFile));
+          tell('Профиль и фото сохранены');
+          if (path().join('/') === 'profile/import') location.hash = 'profile';
+          return;
+        } finally { submit.disabled = false; }
       }
     }
     render();
