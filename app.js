@@ -292,8 +292,14 @@ function feed(state) {
 function socialRestaurant(r,state,selected) {
   const posts = allFeedPosts(state).filter(post => post.rid === r.id);
   const active = posts.find(post => String(post.id) === selected);
-  return '<section class="venue-profile"><img class="venue-cover" src="' + r.art + '.jpg" alt=""><div class="venue-info"><h1>' + r.name +
-    '</h1><p>Фотографии заведения и его гостей</p><div class="actions">' + followButton(r.id,state) + link('Добавить фото','new-post/' + r.id,'pill') +
+  const cover = r.art ? '<img class="venue-cover" src="' + r.art + '.jpg" alt="">' : '';
+  const details = r.address ? '<p>' + esc(r.address) + '</p><p>' + esc(r.desc) + '</p>' +
+    '<p><a href="tel:' + esc(r.phone.replace(/ /g,'')) + '">' + esc(r.phone) + '</a></p>' +
+    (r.hours ? '<p>' + esc(r.hours) + '</p>' : '') + '<div class="actions">' +
+    r.links.map(([label,url]) => '<a class="pill secondary" href="' + esc(url) + '">' + esc(label) + '</a>').join('') + '</div>' :
+    '<p>Фотографии заведения и его гостей</p>';
+  return '<section class="' + (cover ? 'venue-profile' : 'panel') + '">' + cover + '<div class="venue-info"><h1>' + esc(r.name) +
+    '</h1>' + details + '<div class="actions">' + (cover ? followButton(r.id,state) : '') + link('Добавить фото','new-post/' + r.id,'pill') +
     '</div></div></section><section class="section"><h2>Опубликованные фото</h2>' +
     (active ? '<div class="spaced">' + postCard(active,state) + '</div>' : '') +
     (posts.length ? photoGrid(posts,post => 'restaurant/' + r.id + '/' + post.id) : empty('Пока фотографий нет.')) + '</section>';
@@ -304,7 +310,7 @@ function venuePhotos(id,selected,state) {
   const posts = allFeedPosts(state).filter(post => post.rid === id);
   const active = posts.find(post => String(post.id) === selected);
   return header(venue.name,'Опубликованные фотографии') + '<div class="actions">' +
-    link('К ленте','feed','pill secondary') + link('Страница заведения',(service.restaurant(id) ? 'restaurant/' : 'story/') + id,'pill secondary') +
+    link('К ленте','feed','pill secondary') + link('Страница заведения','restaurant/' + id,'pill secondary') +
     link('Добавить фото','new-post/' + id,'pill') + '</div>' + (active ? '<div class="spaced">' + postCard(active,state) + '</div>' : '') +
     '<section class="section"><h2>Все фото · ' + posts.length + '</h2>' +
     (posts.length ? photoGrid(posts,post => 'venue-photos/' + id + '/' + post.id) : empty('Здесь появятся фотографии заведения и его гостей.')) + '</section>';
@@ -317,7 +323,7 @@ function newPost(state,venueId) {
   const pending = state.posts.filter(p => p.status === 'На модерации');
   return header('Добавить фото') + '<div class="stack"><section class="panel"><form class="stack" data-form="post"><label>Отметить ресторан<select required name="rid">' +
     options([['','Выберите ресторан'],...service.venues.map(r => [r.id,r.name])],feedVenue(venueId) ? venueId : '') + '</select></label><label>Фотография<input required name="photo" type="file" accept="image/*"></label><label>Ваше впечатление<textarea name="body" rows="4" maxlength="600" required></textarea></label><p class="muted">В демоверсии ресторан подтверждает отметку автоматически.</p><div class="error" role="alert"></div><button>Опубликовать</button></form></section>' +
-    (pending.length ? '<section class="panel stack"><h2>На модерации</h2>' + pending.map(p => '<div><p>' + status(p.status) + ' ' + link(feedVenue(p.rid).name,(service.restaurant(p.rid) ? 'restaurant/' : 'story/') + p.rid) +
+    (pending.length ? '<section class="panel stack"><h2>На модерации</h2>' + pending.map(p => '<div><p>' + status(p.status) + ' ' + link(feedVenue(p.rid).name,'restaurant/' + p.rid) +
     '</p><p class="body-text">' + esc(p.body) + '</p>' + action('Одобрить (демо)','approve',p.id,'secondary') + '</div>').join('') + '</section>' : '') + '</div>';
 }
 function preparePostPhoto(file) {

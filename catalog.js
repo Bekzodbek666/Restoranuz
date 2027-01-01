@@ -2,7 +2,14 @@
 window.RestoranuzSocialVenues = [
   {id:'evos',name:'EVOS',art:'feed-evos'},
   {id:'oqtepa',name:'Oqtepa',art:'feed-oqtepa'},
-  {id:'feedup',name:'FEEDUP',art:'room'}
+  {id:'feedup',name:'FEEDUP',art:'room'},
+  {id:'terrace-100',name:'Terrace 100',address:'Ташкент, Чиланзарский район, ул. Мукими, 100',
+    phone:'+998 88 470 44 44',hours:'С 12:00. Время закрытия уточняйте по телефону.',
+    desc:'Ресторан и бар со смешанной кухней и открытой террасой с раздвижной крышей. В меню встречаются паста, удон и роллы. Здесь проходят квизы. Есть парковка и Wi-Fi. Яндекс Карты указывают средний счёт до 200 000 сум.',
+    links:[['Яндекс Карты','https://yandex.uz/maps/org/terrace100/101180882563/'],['Афиша квизов','https://keen.events/tashkent/mesta/1655-terrace-100/'],['Instagram','https://www.instagram.com/terrace100rest/']]},
+  {id:'wendys-ecobazar',name:'Wendy’s · Экобазар',address:'Ташкент, рынок Ecobozor Chimgan, ул. Темур Малик',
+    phone:'+998 77 374 01 11',desc:'Филиал Wendy’s у Экобазара на Чимгане. Есть самовывоз и доставка.',
+    links:[['Экобазар на карте','https://orgcatalog.com/en/orgs/wendys-chimgan/'],['Яндекс Карты','https://yandex.uz/maps/org/wendy_s/167810484506/']]}
 ];
 window.RestoranusCatalog = [
   {id:'safran',name:'Safran',cuisine:'Узбекская',area:'Мирабад',address:'ул. Тараса Шевченко, 21',rating:'4,9',price:125000,art:'plov',hours:'11:00–23:00',desc:'Узбекская кухня, большая печь и плов для неспешного обеда.',menu:[
