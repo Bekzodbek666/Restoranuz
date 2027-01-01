@@ -37,7 +37,7 @@ function card(r,state) {
   const image = venueImage(r,state);
   const rating = r.rating ? '<span class="rating">★ ' + r.rating + '</span>' : '';
   return '<article class="card place"><a class="place-cover" href="#' + route + '" aria-label="' + esc(r.name) + '">' + placeCover(r,image) +
-    (!r.art && image ? '<small>Фото из ленты</small>' : '') + '</a>' +
+    (r.menu ? '<small>Демо</small>' : image ? '<small>Фото из ленты</small>' : '') + '</a>' +
     action(postIcon('M12 20.5s-8-4.8-8-10.1A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8 2.4c0 5.3-8 10.1-8 10.1z',favorite),'favorite',r.id,'heart','aria-label="Избранное · ' + esc(r.name) + '" aria-pressed="' + favorite + '"') +
     '<div class="card-body"><div class="card-meta"><h3>' + link(esc(r.name),route) + '</h3>' + rating + '</div>' +
     '<p>' + esc(r.cuisine + ' · ' + r.area) + '</p><small>' + (r.price ? 'Средний чек ' + cash(r.price) : esc(r.address)) + '</small></div></article>';
@@ -153,7 +153,7 @@ function story(id,state) {
 function results(state) {
   const q = filters.q.trim().toLowerCase();
   const found = listedVenues.filter(r => (!filters.cuisine || r.cuisine === filters.cuisine) && (!filters.area || r.area === filters.area) && (!filters.budget || r.price <= Number(filters.budget)) &&
-    [r.name,r.cuisine,r.area,r.address,r.desc,...(r.menu || []).filter(m => m[4] !== 'Тайное меню').map(m => m[1])].join(' ').toLowerCase().includes(q));
+    [r.name,r.cuisine,r.area,r.address,r.desc,...(r.features || []),...(r.menu || []).filter(m => m[4] !== 'Тайное меню').map(m => m[1])].join(' ').toLowerCase().includes(q));
   if (filters.sort === 'rating') found.sort((a,b) => (b.rating || '').localeCompare(a.rating || ''));
   if (filters.sort === 'price') found.sort((a,b) => (a.price ?? Infinity) - (b.price ?? Infinity));
   return '<p class="muted">Найдено заведений · ' + found.length + '</p>' + (found.length ? cards(found,state) : empty('По этим параметрам ничего не найдено.'));
@@ -293,18 +293,48 @@ function feed(state) {
     (posts.length ? photoGrid(posts,post => 'restaurant/' + post.rid + '/' + post.id) :
       empty('В подписках пока нет фотографий.','subscriptions','Управлять подписками'));
 }
+function venueDetails(r) {
+  const features = (r.features || []).map(item => '<span class="tag">' + esc(item) + '</span>').join('');
+  const sources = r.links.map(([label,url]) => '<a target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + esc(label) + ' ↗</a>').join('');
+  return '<p class="eyebrow">' + esc(r.cuisine + ' · ' + r.area) + '</p><p>' + esc(r.desc) + '</p>' +
+    '<dl class="venue-facts"><div><dt>Адрес</dt><dd>' + esc(r.address) + '</dd></div>' +
+    '<div><dt>Часы работы</dt><dd>' + esc(r.hours) + '</dd></div>' +
+    '<div><dt>Телефон</dt><dd>' + callVenue(r) + '</dd></div></dl>' +
+    (features ? '<div class="actions venue-features">' + features + '</div>' : '') +
+    '<div class="actions">' + link('На карте','maps/' + r.id,'pill') + directions(r) +
+    '<a class="pill secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/' + r.instagram + '/">Instagram ↗</a></div>' +
+    '<details class="venue-sources"><summary>Источники и координаты</summary><div class="actions">' +
+    sources + '<a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat=' + r.point[0] + '&amp;mlon=' + r.point[1] + '">' +
+    r.point.join(', ') + ' ↗</a></div></details>';
+}
+function instagramPosts(r) {
+  if (!r.reels) return '';
+  return '<section class="section"><h2>Instagram · @' + esc(r.instagram) + '</h2><div class="reels">' +
+    r.reels.map(([title,code]) => {
+      const url = 'https://www.instagram.com/reel/' + code + '/';
+      return '<article class="panel"><strong>' + esc(title) + '</strong><details class="reel"><summary>Посмотреть видео</summary>' +
+        '<div data-embed="' + url + 'embed/"></div></details><a target="_blank" rel="noopener noreferrer" href="' + url + '">Открыть в Instagram ↗</a></article>';
+    }).join('') + '</div></section>';
+}
+app.addEventListener('toggle',event => {
+  const reel = event.target;
+  if (!reel.matches('.reel')) return;
+  const host = reel.querySelector('[data-embed]');
+  host.replaceChildren();
+  if (!reel.open) return;
+  const frame = document.createElement('iframe');
+  frame.src = host.dataset.embed;
+  frame.title = reel.previousElementSibling.textContent;
+  frame.allowFullscreen = true;
+  host.append(frame);
+},true);
 function socialRestaurant(r,state,selected) {
   const posts = allFeedPosts(state).filter(post => post.rid === r.id);
   const active = posts.find(post => String(post.id) === selected);
   const cover = r.art ? '<img class="venue-cover" src="' + r.art + '.jpg" alt="">' : '';
-  const details = r.address ? '<p>' + esc(r.address) + '</p><p>' + esc(r.desc) + '</p>' +
-    (r.phone ? '<p><a href="tel:' + esc(r.phone.replace(/ /g,'')) + '">' + esc(r.phone) + '</a></p>' : '') +
-    (r.hours ? '<p>' + esc(r.hours) + '</p>' : '') + '<div class="actions">' +
-    r.links.map(([label,url]) => '<a class="pill secondary" href="' + esc(url) + '">' + esc(label) + '</a>').join('') + '</div>' :
-    '<p>Фотографии заведения и его гостей</p>';
   return '<section class="' + (cover ? 'venue-profile' : 'panel') + '">' + cover + '<div class="venue-info"><h1>' + esc(r.name) +
-    '</h1>' + details + '<div class="actions">' + (cover ? followButton(r.id,state) : action(state.favorites.includes(r.id) ? 'В избранном' : 'В избранное','favorite',r.id,'quiet')) + link('Добавить фото','new-post/' + r.id,'pill') +
-    '</div></div></section><section class="section"><h2>Опубликованные фото</h2>' +
+    '</h1>' + venueDetails(r) + '<div class="actions">' + (cover ? followButton(r.id,state) : '') + action(state.favorites.includes(r.id) ? 'В избранном' : 'В избранное','favorite',r.id,'quiet') + link('Добавить фото','new-post/' + r.id,'pill') +
+    '</div></div></section>' + instagramPosts(r) + '<section class="section"><h2>Опубликованные фото</h2>' +
     (active ? '<div class="spaced">' + postCard(active,state) + '</div>' : '') +
     (posts.length ? photoGrid(posts,post => 'restaurant/' + r.id + '/' + post.id) : empty('Пока фотографий нет.')) + '</section>';
 }
@@ -488,6 +518,8 @@ app.addEventListener('click', event => {
   const draft = name === 'qty' ? Object.fromEntries(new FormData(app.querySelector('[data-form="checkout"]'))) : null;
   try {
     switch (name) {
+      case 'map-focus': focusVenue(value); return;
+      case 'map-reset': searchMap(''); return;
       case 'suggest': searchCatalog(value); return;
       case 'favorite': service.toggle('favorites',value); break;
       case 'subscribe': service.toggle('subscriptions',value); break;
@@ -539,6 +571,7 @@ app.addEventListener('submit', async event => {
   const fields = Object.fromEntries(new FormData(form));
   try {
     switch (form.dataset.form) {
+      case 'map-search': searchMap(fields.q); return;
       case 'search': searchCatalog(fields.q); return;
       case 'checkout': {
         const ids = service.checkout(fields);

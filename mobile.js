@@ -1,6 +1,8 @@
 'use strict';
 const tashkent = [41.3111,69.2797];
-const points = {safran:[41.2989,69.2821],forno:[41.2858,69.2509],nori:[41.3201,69.3138],sumac:[41.2971,69.2697]};
+const mapMarkers = new Map();
+let mapQuery = '';
+let fitResults = false;
 let userPoint;
 let mapMessage = '';
 let cityMap;
@@ -17,29 +19,64 @@ function distanceKm(a,b) {
   const h = lat*lat + Math.cos(a[0]*radians)*Math.cos(b[0]*radians)*lon*lon;
   return 12742 * Math.asin(Math.sqrt(Math.min(1,h)));
 }
+function mappedVenues() {
+  const query = mapQuery.toLowerCase();
+  return service.venues.filter(r => r.point && [r.name,r.address,r.area,r.cuisine,r.desc,...(r.features || [])]
+    .join(' ').toLowerCase().includes(query));
+}
 function nearbyRestaurants() {
   const origin = userPoint || tashkent;
-  return catalog.map(r => ({r,dist:distanceKm(origin,points[r.id])})).sort((a,b) => a.dist-b.dist);
+  return mappedVenues().map(r => ({r,dist:distanceKm(origin,r.point)})).sort((a,b) => a.dist-b.dist);
 }
 const mapSource = 'https://www.openstreetmap.org/#map=13/41.3111/69.2797';
 const mapDistance = dist => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1}).format(dist) + ' км по прямой';
+function directions(r) {
+  return '<a class="pill secondary" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
+    r.point.join(',') + '">Маршрут ↗</a>';
+}
+function callVenue(r) {
+  return '<a href="tel:' + r.phone.replace(/ /g,'') + '">' + esc(r.phone) + '</a>';
+}
 function mobileMaps() {
+  const nearby = nearbyRestaurants();
   return '<section class="map-screen" aria-labelledby="map-title">' +
     '<div id="city-map" class="city-map" aria-label="Интерактивная карта Ташкента"></div>' +
-    '<div class="map-top"><div class="map-heading"><h1 id="map-title">Ташкент</h1><small>Демо-заведения</small></div>' +
+    '<div class="map-top"><div class="map-heading"><h1 id="map-title">Ташкент</h1>' +
+    '<form data-form="map-search"><input type="search" name="q" aria-label="Поиск на карте" placeholder="Кухня, район, место" value="' + esc(mapQuery) + '">' +
+    '<button>Найти</button></form></div>' +
     '<button type="button" id="locate-me">Моя локация</button></div>' +
-    '<p id="map-status" class="map-status" role="status"' + (mapMessage ? '' : ' hidden') + '>' + mapMessage + '</p>' +
-    '<details class="map-drawer"><summary>Рестораны поблизости</summary><div class="map-list">' +
-    '<p class="muted">' + (userPoint ? 'Ближайшие к вам · синяя метка — вы здесь' : 'Ближайшие к центру Ташкента') + '</p>' +
-    nearbyRestaurants().map(({r,dist},i) => '<article class="map-list-item"><div><h3>' + (i+1) + '. ' + link(r.name,'restaurant/' + r.id) +
-      '</h3><small>' + r.address + ' · ' + mapDistance(dist) + '</small></div>' +
-      link('Меню','restaurant/' + r.id,'pill secondary') + '</article>').join('') + '</div></details></section>';
+    '<p id="map-status" class="map-status" role="status"' + (mapMessage ? '' : ' hidden') + '>' + esc(mapMessage) + '</p>' +
+    '<details class="map-drawer"' + (mapQuery ? ' open' : '') + '><summary>Рестораны поблизости · ' + nearby.length + '</summary><div class="map-list">' +
+    (mapQuery ? action('Все заведения','map-reset','','quiet') : '') +
+    '<p class="muted">' + (!nearby.length ? 'По запросу ничего не найдено.' : userPoint ? 'Ближайшие к вам · синяя метка — вы здесь' : 'Ближайшие к центру Ташкента') + '</p>' +
+    nearby.map(({r,dist},i) => '<article class="map-list-item"><div><h3>' + (i+1) + '. ' + link(esc(r.name),'restaurant/' + r.id) +
+      '</h3><small>' + esc(r.cuisine) + ' · ' + mapDistance(dist) + '<br>' + esc(r.address) + '</small></div>' +
+      (location.protocol === 'file:' ? directions(r) : action('На карте','map-focus',r.id,'quiet')) + '</article>').join('') + '</div></details></section>';
+}
+function searchMap(value) {
+  mapQuery = value.trim();
+  mapMessage = '';
+  fitResults = true;
+  if (path()[1]) location.hash = 'maps';
+  else render();
+}
+function focusVenue(id) {
+  const marker = mapMarkers.get(id);
+  if (!marker || !cityMap) return;
+  document.querySelector('.map-drawer').open = false;
+  cityMap.setView(marker.getLatLng(),17,{animate:false});
+  marker.openPopup();
 }
 function unmountCityMap() {
   if (!cityMap) return;
   mapView = {center:cityMap.getCenter(),zoom:cityMap.getZoom()};
+  mapMarkers.clear();
   cityMap.remove();
   cityMap = undefined;
+  if (path()[0] !== 'maps') {
+    mapQuery = '';
+    mapView = undefined;
+  }
 }
 function mountCityMap() {
   const host = document.querySelector('#city-map');
@@ -64,28 +101,36 @@ function mountCityMap() {
   tiles.on('load', () => {
     if (!loadedTile) showMapStatus('Улицы не загрузились. Проверьте подключение к интернету.',true);
   });
+  const selected = path()[1];
   const nearby = nearbyRestaurants();
   for (const [i,{r,dist}] of nearby.entries()) {
-    const icon = L.divIcon({className:'restaurant-marker',html:String(i+1),iconSize:[44,44],iconAnchor:[22,22]});
-    L.marker(points[r.id],{icon,title:r.name,alt:r.name})
-      .bindPopup('<strong>' + r.name + '</strong><br>' + r.address + '<br>' + mapDistance(dist) +
-        '<br>' + link('Открыть меню','restaurant/' + r.id,'pill secondary spaced'))
+    const icon = L.divIcon({className:'restaurant-marker',html:String(i+1),iconSize:[36,36],iconAnchor:[18,18]});
+    const marker = L.marker(r.point,{icon,title:r.name,alt:r.name})
+      .bindPopup('<strong>' + esc(r.name) + '</strong><br>' + esc(r.cuisine + ' · ' + r.area) +
+        '<br>' + esc(r.address) + '<br>' + mapDistance(dist) + '<br>' + esc(r.hours) + '<br>' + callVenue(r) +
+        '<div class="actions spaced">' + link('Подробнее','restaurant/' + r.id,'pill secondary') + directions(r) + '</div>',
+        {autoPanPaddingTopLeft:[12,120],autoPanPaddingBottomRight:[12,85]})
       .addTo(cityMap);
+    mapMarkers.set(r.id,marker);
   }
   if (userPoint) {
     const icon = L.divIcon({className:'you-pin',iconSize:[21,21],iconAnchor:[10,10]});
     L.marker(userPoint,{icon,title:'Вы здесь',alt:'Вы здесь',zIndexOffset:1000})
       .bindTooltip('Вы здесь').addTo(cityMap);
   }
-  if (fitUser && userPoint) {
-    const closest = points[nearby[0].r.id];
+  if (selected && mapMarkers.has(selected) && !fitUser) {
+    focusVenue(selected);
+  } else if (fitUser && userPoint && nearby.length) {
+    const closest = nearby[0].r.point;
     cityMap.fitBounds([userPoint,closest],{padding:[68,115],maxZoom:16});
-    fitUser = false;
-  } else if (mapView) {
+  } else if (mapView && !fitResults) {
     cityMap.setView(mapView.center,mapView.zoom);
   } else {
-    cityMap.fitBounds(Object.values(points),{padding:[35,100],maxZoom:14});
+    const venues = nearby.length ? nearby.map(item => item.r) : service.venues.filter(r => r.point);
+    cityMap.fitBounds(venues.map(r => r.point),{padding:[35,110],maxZoom:16});
   }
+  fitResults = false;
+  fitUser = false;
 }
 function showMapStatus(message,external = false) {
   const status = document.querySelector('#map-status');

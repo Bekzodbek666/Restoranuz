@@ -310,3 +310,47 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border
   .suggestions button {padding-inline:8px}
   .account-overview {padding:10px 5px}
 }
+
+/* Venue directory and map */
+.map-heading {display:flex;align-items:center;gap:16px;min-width:0;background:white}
+.map-heading h1 {font-size:1.3rem}
+.map-heading form {display:flex;gap:6px;min-width:0}
+.map-heading input {width:clamp(185px,25vw,360px);padding:9px 12px}
+.map-heading button,.map-list-item button {padding:8px 12px}
+.map-list-item button {flex:none;font-size:14px}
+.map-list-item small {line-height:1.4;display:block}
+.map-list-item h3 {font-size:1rem}
+.map-drawer {background:white;border-radius:18px}
+.map-drawer summary {padding:14px}
+.map-drawer[open] summary {border-bottom:1px solid var(--line)}
+.map-list {padding:10px 14px;overscroll-behavior:contain}
+.map-status {top:88px}
+.restaurant-marker:hover,.restaurant-marker:focus {background:var(--accent)}
+.city-map .leaflet-popup-content {font:14px/1.55 "Segoe UI",system-ui,sans-serif;margin:16px 20px}
+.city-map .leaflet-popup-content strong {font-size:18px}
+.city-map .leaflet-popup-content .actions {gap:6px}
+.city-map .leaflet-popup-content .pill {padding:8px 10px}
+.venue-features {gap:6px;margin-bottom:18px}
+.venue-sources {margin-block:18px;padding-block:12px;border-block:1px solid var(--line);color:var(--muted);font-size:14px}
+.venue-sources summary,.reel summary {cursor:pointer;font-weight:650}
+.venue-sources .actions {margin-top:12px}
+.venue-facts a,.venue-sources a,.reels a {color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.reels {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;gap:14px}
+.reel {margin:12px 0;color:var(--green)}
+.reel iframe {border:0;width:100%;height:min(75dvh,650px);margin-top:10px}
+@media(max-width:720px) {
+  .map-top {align-items:stretch;gap:6px;inset:8px 8px auto}
+  .map-heading {padding:4px;flex:1}
+  .map-heading h1 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .map-heading form,.map-heading input {width:100%}
+  .map-heading input {padding:6px;font-size:16px}
+  #locate-me,.map-heading button {padding:6px 8px;font-size:13px}
+  #locate-me {width:78px;line-height:1.2}
+  .map-status {top:68px;left:8px;max-width:calc(100% - 16px)}
+  .map-drawer {left:8px;bottom:24px;width:calc(100% - 64px)}
+  .map-drawer summary {font-size:14px;padding:12px 9px}
+  .map-list-item {flex-wrap:wrap}
+  .map-list-item div {flex:1 1 110px}
+  .venue-info .actions {gap:8px}
+  .panel:has(.venue-info) {padding:0}
+}

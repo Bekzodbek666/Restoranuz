@@ -113,7 +113,7 @@ assert.match(route('restaurant/wendys-ecobazar'),/Ecobozor Chimgan/);
 assert.match(route('venue-photos/wendys-ecobazar'),/href="#restaurant\/wendys-ecobazar"/);
 const diningPosts = vm.runInContext('guestPosts',context);
 const directory = route('catalog');
-assert.equal((directory.match(/class="card place"/g) || []).length,12);
+assert.equal((directory.match(/class="card place"/g) || []).length,15);
 vm.runInContext("service.toggle('favorites','terrace-100')",context);
 assert.match(route('profile/favorites'),/href="#restaurant\/terrace-100"/);
 assert.match(route('favorites'),/Terrace 100/);
@@ -201,9 +201,24 @@ assert.match(route('home'),/−20% на сет для двоих/);
 assert.doesNotMatch(app.innerHTML,/−15% на комбо с лавашем/);
 assert.deepEqual([...make().snapshot().subscriptions],['oqtepa','feedup']);
 assert.match(route('maps'),/Ближайшие к центру Ташкента/);
-vm.runInContext("userPoint = points.nori",context);
+const mapped = service.venues.filter(venue => venue.point);
+assert.equal(mapped.length,11);
+for (const venue of mapped) {
+  const page = route('restaurant/' + venue.id);
+  assert.ok(page.includes('href="#maps/' + venue.id + '"'));
+  assert.ok(page.includes('destination=' + venue.point.join(',')));
+  assert.ok(page.includes('instagram.com/' + venue.instagram + '/'));
+  assert.ok(page.includes(venue.phone));
+}
+assert.equal((route('restaurant/evos').match(/class="reel"/g) || []).length,4);
+vm.runInContext("mapQuery = 'чимган'",context);
+assert.match(route('maps'),/Экобазар/);
+assert.match(app.innerHTML,/Feed Up/);
+assert.doesNotMatch(app.innerHTML,/Afsona/);
+vm.runInContext("mapQuery = ''",context);
+vm.runInContext("userPoint = service.venue('afsona').point",context);
 assert.match(route('maps'),/вы здесь/);
-assert.match(app.innerHTML,/1\. <a[^>]+>Nori Room/);
+assert.match(app.innerHTML,/1\. <a[^>]+>Afsona/);
 assert.match(route('scan'),/Включить камеру/);
 assert.equal(vm.runInContext("qrRestaurant('restoranuz:safran').id",context),'safran');
 assert.equal(vm.runInContext("qrRestaurant('https://demo.test/#restaurant/nori').id",context),'nori');
@@ -211,7 +226,10 @@ assert.equal(vm.runInContext("qrRestaurant('javascript:alert(1)#restaurant/nori'
 assert.equal(typeof require('./jsQR.js'),'function');
 assert.match(read('leaflet.js'),/Leaflet 1\.9\.4/);
 const calls = {markers:[],tiles:[]};
-const map = {fitBounds(points,options){calls.bounds = {points,options};}};
+const map = {
+  fitBounds(points,options){calls.bounds = {points,options};},
+  setView(point,zoom){calls.view = {point,zoom};}
+};
 context.document.querySelector = selector => selector === '#city-map' ? {} : null;
 Object.assign(context.window,{L:{
   map:() => map,
@@ -219,17 +237,23 @@ Object.assign(context.window,{L:{
   tileLayer:(url,options) => {calls.tiles.push({url,options}); return {addTo(){return this;},on(){}};},
   divIcon: options => options,
   marker:(point,options) => ({
+    getLatLng(){return point;},
+    openPopup(){calls.opened = point;},
     bindPopup(popup){calls.markers.push({point,options,popup});return this;},
     bindTooltip(tooltip){calls.markers.push({point,options,tooltip});return this;},
-    addTo(){}
+    addTo(){return this;}
   })
 }});
 vm.runInContext('fitUser = true; mountCityMap()',context);
 assert.equal(calls.tiles[0].url,'https://tile.openstreetmap.org/{z}/{x}/{y}.png');
 assert.match(calls.tiles[0].options.attribution,/OpenStreetMap/);
-assert.equal(calls.markers.length,5);
-assert.match(calls.markers[0].popup,/#restaurant\/nori/);
-assert.equal(calls.markers[4].tooltip,'Вы здесь');
+assert.equal(calls.markers.length,12);
+assert.match(calls.markers[0].popup,/#restaurant\/afsona/);
+assert.equal(calls.markers[11].tooltip,'Вы здесь');
 assert.equal(calls.bounds.options.maxZoom,16);
+context.document.querySelector = selector => selector === '.map-drawer' ? {open:true} : null;
+vm.runInContext("focusVenue('terrace-100')",context);
+assert.deepEqual(calls.opened,service.venue('terrace-100').point);
+assert.equal(calls.view.zoom,17);
 for (const asset of ['hero.jpg','room.jpg','guest-safran.jpg','guest-forno.jpg','feed-evos.jpg','feed-oqtepa.jpg','safran-table.jpg','guest-nori.jpg','forno-oven.jpg','sumac-mezze.jpg','guest-oqtepa.jpg','feedup-counter.jpg',...service.catalog.map(r => r.art + '.jpg')]) assert.ok(read(asset).length > 0,asset);
 console.log('PASS — existing scenarios, maps, nearest restaurant and QR routing');
